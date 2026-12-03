@@ -2,59 +2,59 @@
 
 <img src="assets/logo.png" width="100" alt="MLOmics Logo">
 
-# 🧬 MLOmics
+# MLOmics
 
 ### Latent-Fusion Multi-Omics Cancer Subtype Classifier
 
 *End-to-end deep learning pipeline for precision oncology - classifying breast & colon cancer molecular subtypes from multi-omics genomic data*
 
 [![CI](https://github.com/deaneeth/multi-omics-cancer-subtype-classifier/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/deaneeth/multi-omics-cancer-subtype-classifier/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch 2.7](https://img.shields.io/badge/PyTorch-2.7.1%20CUDA%2011.8-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.50.0-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![XGBoost](https://img.shields.io/badge/XGBoost-2.1.4-189FD4)](https://xgboost.readthedocs.io/)
-[![SHAP](https://img.shields.io/badge/SHAP-0.49.1-8B1A1A)](https://shap.readthedocs.io/)
-[![Data: TCGA](https://img.shields.io/badge/Data-TCGA%20MLOmics-00A79D)](https://figshare.com/articles/dataset/MLOmics_Cancer_Multi-Omics_Database_for_Machine_Learning/28729127)
-[![Folds](https://img.shields.io/badge/CV-5--Fold%20Patient--Level-blueviolet)]()
-[![Models](https://img.shields.io/badge/Models-40%20Checkpoints-success)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-59606A.svg)](LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-1A3FC4?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch 2.7](https://img.shields.io/badge/PyTorch-2.7.1%20CUDA%2011.8-1A3FC4?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.50.0-1A3FC4?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-2.1.4-1A3FC4)](https://xgboost.readthedocs.io/)
+[![SHAP](https://img.shields.io/badge/SHAP-0.49.1-1A3FC4)](https://shap.readthedocs.io/)
+[![Data: TCGA](https://img.shields.io/badge/Data-TCGA%20MLOmics-12151C)](https://figshare.com/articles/dataset/MLOmics_Cancer_Multi-Omics_Database_for_Machine_Learning/28729127)
+[![Folds](https://img.shields.io/badge/CV-5--Fold%20Patient--Level-12151C)]()
+[![Models](https://img.shields.io/badge/Models-40%20Checkpoints-12151C)]()
 
 <br>
 
-> ⚠️ **Academic research prototype - BSc Computer Science Final Year Project. Not for clinical use.**
+> **Academic research prototype. Not for clinical use.**
 
 <br>
 
-[🚀 Quick Start](#-quick-start) · [🏗️ Architecture](#️-architecture) · [📊 Results](#-results) · [🔬 Explainability](#-explainability--biological-validation) · [🖥️ Demo App](#️-streamlit-demo-application) · [📂 Project Structure](#-project-structure) · [🔬 Key Findings](#-key-scientific-findings)
+[Quick Start](#quick-start) · [Architecture](#architecture) · [Results](#results) · [Explainability](#explainability--biological-validation) · [Demo App](#streamlit-demo-application) · [Project Structure](#project-structure) · [Key Findings](#key-scientific-findings)
 
 </div>
 
 ---
 
-## 📖 Table of Contents
+## Table of Contents
 
-- [Overview](#-overview)
-- [Cancer Cohorts & Dataset](#-cancer-cohorts--dataset)
-- [Architecture](#️-architecture)
-- [Quick Start](#-quick-start)
-- [Full Pipeline](#️-full-pipeline)
-- [Results](#-results)
-- [Statistical Significance](#-statistical-significance)
-- [Calibration Analysis](#-calibration-analysis)
-- [Explainability & Biological Validation](#-explainability--biological-validation)
-- [Ablation Studies](#-ablation-studies)
-- [Streamlit Demo Application](#️-streamlit-demo-application)
-- [Computational Requirements](#-computational-requirements)
-- [Project Structure](#-project-structure)
-- [Tech Stack](#️-tech-stack)
-- [Key Scientific Findings](#-key-scientific-findings)
-- [Known Limitations](#-known-limitations)
-- [Citation & Data](#-citation--data)
-- [Author](#-author)
+- [Overview](#overview)
+- [Cancer Cohorts & Dataset](#cancer-cohorts--dataset)
+- [Architecture](#architecture)
+- [Quick Start](#quick-start)
+- [Full Pipeline](#full-pipeline)
+- [Results](#results)
+- [Statistical Significance](#statistical-significance)
+- [Calibration Analysis](#calibration-analysis)
+- [Explainability & Biological Validation](#explainability--biological-validation)
+- [Ablation Studies](#ablation-studies)
+- [Streamlit Demo Application](#streamlit-demo-application)
+- [Computational Requirements](#computational-requirements)
+- [Project Structure](#project-structure)
+- [Tech Stack](#tech-stack)
+- [Key Scientific Findings](#key-scientific-findings)
+- [Known Limitations](#known-limitations)
+- [Citation & Data](#citation--data)
+- [Author](#author)
 
 ---
 
-## 🌟 Overview
+## Overview
 
 **MLOmics** is a reproducible, end-to-end machine learning pipeline for **cancer molecular subtype classification** using multi-omics integration. It combines gene expression, microRNA, DNA methylation, and copy number variation data from 931 TCGA patients across two cancer cohorts - breast cancer (GS-BRCA, 5 subtypes) and colon cancer (GS-COAD, 4 subtypes) - to predict clinically actionable molecular subtypes that determine patient treatment.
 
@@ -62,11 +62,11 @@ The project evaluates five model families, from tree-based early-fusion baseline
 
 ### Why This Matters
 
-Cancer subtype misclassification using traditional protein tests (IHC, ~10–15% error rate) leads to wrong treatment - chemotherapy for patients who only need hormone therapy, or targeted therapy for patients whose biology doesn't support it. Multi-omics ML offers a path to higher-precision subtype determination using thousands of simultaneous genomic measurements.
+A tumour's molecular subtype strongly shapes treatment. Routine protein tests (IHC) estimate it from a handful of markers. MLOmics asks how much of the subtype can be recovered when thousands of genomic measurements are read together. It is a research prototype and has not been compared against clinical testing.
 
 ---
 
-## 🧫 Cancer Cohorts & Dataset
+## Cancer Cohorts & Dataset
 
 **Source:** [MLOmics Cancer Multi-Omics Database for Machine Learning](https://figshare.com/articles/dataset/MLOmics_Cancer_Multi-Omics_Database_for_Machine_Learning/28729127) (TCGA origin, CC-BY-4.0)
 
@@ -74,29 +74,31 @@ Cancer subtype misclassification using traditional protein tests (IHC, ~10–15%
 
 | Label | Molecular Subtype | Patients | % | Clinical Significance |
 |:-----:|-------------------|:--------:|:---:|----------------------|
-| 0 | **Basal-like** | 353 | 52.6% | Aggressive; often triple-negative; needs chemotherapy |
-| 1 | **HER2-enriched** | 42 | 6.3% | HER2-driven; responds to Herceptin (trastuzumab) |
-| 2 | **Luminal A** | 132 | 19.7% | Hormone-driven; slow-growing; tamoxifen alone often sufficient |
-| 3 | **Luminal B** | 31 | 4.6% | Hormone-driven but faster-growing; needs hormone therapy + chemo |
-| 4 | **Normal-like** | 113 | 16.8% | Resembles healthy breast tissue; generally good prognosis |
+| 0 | **Luminal A** | 353 | 52.6% | Hormone-receptor positive, slower growing; hormone therapy is the mainstay |
+| 1 | **HER2-enriched** | 42 | 6.3% | HER2-driven; HER2-targeted therapy such as trastuzumab |
+| 2 | **Luminal B** | 132 | 19.7% | Hormone-receptor positive but faster growing; chemotherapy more often added |
+| 3 | **Normal-like** | 31 | 4.6% | Expression resembles normal breast tissue |
+| 4 | **Basal-like** | 113 | 16.8% | Often triple-negative; chemotherapy is central |
 
 ### GS-COAD - Colon Adenocarcinoma (260 patients, 15,200 features)
 
 | Label | Molecular Subtype | Patients | % | Clinical Significance |
 |:-----:|-------------------|:--------:|:---:|----------------------|
-| 0 | **CMS1** (MSI/Immune) | 174 | 66.9% | High mutation rate; strong immune response; responds to immunotherapy |
-| 1 | **CMS2** (Canonical) | 48 | 18.5% | Classic colon cancer biology; chromosomal instability |
-| 2 | **CMS3** (Metabolic) | 34 | 13.1% | Metabolic dysregulation; mixed features |
-| 3 | **CMS4** (Mesenchymal) | 4 | 1.5% | Worst prognosis; essentially unlearnable with 4 samples |
+| 0 | **CIN** (chromosomal instability) | 174 | 66.9% | Widespread copy-number gains and losses |
+| 1 | **MSI** (microsatellite instability) | 48 | 18.5% | Mismatch-repair deficient, high mutation load; checkpoint inhibitors relevant |
+| 2 | **GS** (genomically stable) | 34 | 13.1% | Few copy-number changes, not hypermutated |
+| 3 | **POLE** | 4 | 1.5% | POLE proofreading mutation, ultramutated; too few patients to learn reliably |
+
+> **Subtype names:** MLOmics ships integer labels only. The names above were verified by matching all 931 sample IDs against the `SUBTYPE` annotation of the TCGA PanCancer Atlas studies on cBioPortal ([BRCA](https://www.cbioportal.org/study/summary?id=brca_tcga_pan_can_atlas_2018), [COADREAD](https://www.cbioportal.org/study/summary?id=coadread_tcga_pan_can_atlas_2018)). Releases before this correction showed different names for the same integer labels; models and metrics are unaffected.
 
 ### The Four Omics Modalities
 
 | Modality | Features (BRCA) | Features (COAD) | What It Measures |
 |----------|:---------------:|:---------------:|-----------------|
-| 🧬 **mRNA** | 5,000 | 5,000 | Gene expression - which genes are actively transcribed |
-| 🔬 **miRNA** | 366 | 200 | MicroRNA regulation - post-transcriptional gene silencing |
-| 🧪 **DNA Methylation** | 5,000 | 5,000 | Epigenetic silencing - which genomic regions are chemically tagged |
-| 📊 **CNV** | 5,000 | 5,000 | Copy number variation - gene amplifications and deletions |
+| **mRNA** | 5,000 | 5,000 | Gene expression - which genes are actively transcribed |
+| **miRNA** | 366 | 200 | MicroRNA regulation - post-transcriptional gene silencing |
+| **DNA Methylation** | 5,000 | 5,000 | Epigenetic silencing - which genomic regions are chemically tagged |
+| **CNV** | 5,000 | 5,000 | Copy number variation - gene amplifications and deletions |
 
 <table align="center" width="100%">
 <tr>
@@ -108,7 +110,7 @@ Cancer subtype misclassification using traditional protein tests (IHC, ~10–15%
 <td align="center"><img src="results/plots/class_distribution_COAD.png" alt="GS-COAD Subtype Class Distribution" width="100%"></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><em>Class distribution across molecular subtypes. Note the severe CMS4 imbalance (4 patients, 1.5%) in GS-COAD.</em></td>
+<td colspan="2" align="center"><em>Class distribution across molecular subtypes. Note the severe POLE imbalance (4 patients, 1.5%) in GS-COAD.</em></td>
 </tr>
 </table>
 
@@ -130,7 +132,7 @@ Cancer subtype misclassification using traditional protein tests (IHC, ~10–15%
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Model Overview
 
@@ -200,7 +202,7 @@ Cancer subtype misclassification using traditional protein tests (IHC, ~10–15%
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 # 1. Clone the repository
@@ -233,9 +235,9 @@ streamlit run app/streamlit_app.py
 ---
 
 <details>
-<summary><strong>⚙️ Full Pipeline - Step-by-step training & evaluation commands</strong></summary>
+<summary><strong>Full Pipeline - Step-by-step training & evaluation commands</strong></summary>
 
-## ⚙️ Full Pipeline
+## Full Pipeline
 
 All commands must be run from the **repository root**. All hyperparameters live in [`config.yaml`](config.yaml).
 
@@ -299,7 +301,7 @@ python scripts/precompute_latent_space.py          # Pre-compute t-SNE embedding
 python scripts/create_demo_patients.py             # Sarah Mitchell (BRCA) + Robert Okonkwo (COAD)
 python scripts/create_lab_patient_files.py         # Amara Nwosu lab-format files (Data Converter test)
 
-streamlit run app/streamlit_app.py                 # 🚀 Launch at http://localhost:8501
+streamlit run app/streamlit_app.py                 # Launch at http://localhost:8501
 ```
 
 ### Optional - AI Research Summaries
@@ -324,10 +326,10 @@ streamlit run app/streamlit_app.py
 
 ---
 
-## 📊 Results
+## Results
 
 > **5-fold stratified cross-validation** (patient-level; identical splits across all models; `data/cv_folds.json`)  
-> Evaluation protocol: no separate held-out test set. CV estimates carry mild optimistic bias from upstream ANOVA pre-selection (see [Known Limitations](#-known-limitations)).
+> Evaluation protocol: no separate held-out test set. CV estimates carry mild optimistic bias from upstream ANOVA pre-selection (see [Known Limitations](#known-limitations)).
 
 ### Primary Comparison Table (Macro F1 ± Std, AUC ± Std)
 
@@ -341,7 +343,7 @@ streamlit run app/streamlit_app.py
 
 † EarlyFusionMLP is an ablation baseline only - excluded from the primary `model_comparison.csv`.
 
-**🏆 Best-fold checkpoints used in the demo app:**
+**Best-fold checkpoints used in the demo app:**
 
 - BRCA: XGBoost fold 3 · IntermediateFusion fold 3 · PathwayFusion fold 3 (F1 = 0.869)
 - COAD: XGBoost fold 0 · IntermediateFusion fold 3 · PathwayFusion fold 1 (F1 = 0.913)
@@ -377,7 +379,7 @@ streamlit run app/streamlit_app.py
 
 ---
 
-## 📈 Statistical Significance
+## Statistical Significance
 
 With 5 folds, the minimum achievable two-sided Wilcoxon p-value is **0.0625** - these tests are structurally underpowered. Effect sizes (Cohen's d) are the primary basis for practical claims.
 
@@ -385,14 +387,14 @@ With 5 folds, the minimum achievable two-sided Wilcoxon p-value is **0.0625** - 
 
 | Comparison | ΔF1 | p-value | Cohen's d | Interpretation |
 |------------|:---:|:-------:|:---------:|----------------|
-| IntFusion vs XGBoost (BRCA) | +0.014 | 0.625 | 0.197 | ❌ Not significant; trivial effect - models are **comparable** |
-| IntFusion vs RandomForest (BRCA) | +0.206 | 0.0625* | 1.888 | ✅ Significant at minimum threshold; very large effect |
-| PathwayFusion vs IntFusion (COAD) | +0.069 | 0.3125 | 0.504 | ⚠️ Not significant; medium effect - practical gain |
-| PathwayFusion vs XGBoost (COAD) | +0.102 | 0.3125 | 0.664 | ⚠️ Not significant; medium effect |
+| IntFusion vs XGBoost (BRCA) | +0.014 | 0.625 | 0.197 | Not significant; trivial effect - models are **comparable** |
+| IntFusion vs RandomForest (BRCA) | +0.206 | 0.0625* | 1.888 | Not below 0.05 (smallest p possible with n=5); bootstrap CI excludes zero; very large effect |
+| PathwayFusion vs IntFusion (COAD) | +0.069 | 0.3125 | 0.504 | Not significant; medium effect |
+| PathwayFusion vs XGBoost (COAD) | +0.102 | 0.3125 | 0.664 | Not significant; medium effect |
 
 \* Minimum achievable p with n=5.
 
-### 🔍 The AUC–F1 Paradox
+### The AUC–F1 Paradox
 
 Random Forest achieves the **highest AUC** (0.971) yet the **lowest F1** (0.602) on BRCA. IntermediateFusion shows the reverse: **lowest AUC** (0.963) but **highest F1** (0.808).
 
@@ -418,7 +420,7 @@ This AUC–F1 divergence is a key thesis discussion point: evaluating medical mo
 
 ---
 
-## 📐 Calibration Analysis
+## Calibration Analysis
 
 Calibration measures whether a model's stated confidence scores match true empirical frequencies - a critical property for medical AI. A perfectly calibrated model that says "90% confident" should be right 90% of the time. **ECE** (Expected Calibration Error) is the primary metric; lower is better.
 
@@ -449,7 +451,7 @@ Calibration measures whether a model's stated confidence scores match true empir
 
 ---
 
-## 🔬 Explainability & Biological Validation
+## Explainability & Biological Validation
 
 ### SHAP Feature Attribution (Tree Models)
 
@@ -479,7 +481,7 @@ Calibration measures whether a model's stated confidence scores match true empir
 
 ### Integrated Gradients (Deep Fusion Models)
 
-> ⚠️ **Critical finding:** IntermediateFusion top-50 IG features are **entirely miRNA** for both BRCA and COAD - a signal of the miRNA over-weighting artifact documented in ablations.
+> **Critical finding:** IntermediateFusion top-50 IG features are **entirely miRNA** for both BRCA and COAD - a signal of the miRNA over-weighting artifact documented in ablations.
 
 PathwayAwareFusion IG attributions are stored separately in `pathway_fusion_attribution_results_{cancer}.json` and correctly loaded by the demo app.
 
@@ -496,9 +498,9 @@ PathwayAwareFusion IG attributions are stored separately in `pathway_fusion_attr
 
 | Pathway | Adj. p-value | Key Genes |
 |---------|:-----------:|----------|
-| **Cell cycle** | 3.07×10⁻⁵ ✅ | CDC20, CCNB2, PTTG1, CCNE2, TTK, CDC25B |
+| **Cell cycle** | 3.07×10⁻⁵ | CDC20, CCNB2, PTTG1, CCNE2, TTK, CDC25B |
 | Oocyte meiosis | 7.26×10⁻³ | - |
-| **p53 signaling pathway** | 1.29×10⁻² ✅ | CCNB2, CCNE2, GTSE1 |
+| **p53 signaling pathway** | 1.29×10⁻² | CCNB2, CCNE2, GTSE1 |
 | HTLV-1 infection | 2.61×10⁻² | - |
 
 **GO Biological Process (57 significant terms) top hits:** microtubule cytoskeleton organization in mitosis · mitotic spindle organization · kinetochore organization - all mitosis-related, biologically plausible for a cancer classifier.
@@ -537,18 +539,18 @@ PathwayAwareFusion IG attributions are stored separately in `pathway_fusion_attr
 
 ---
 
-## 🧪 Ablation Studies
+## Ablation Studies
 
 ### A1 - Modality Removal (IntermediateFusion)
 
 | Removed Modality | BRCA F1 (baseline: 0.808) | COAD F1 (baseline: 0.669) |
 |-----------------|:-------------------------:|:-------------------------:|
-| mRNA | 0.767 (-0.041) 🔴 | 0.669 (-0.000) |
-| miRNA | 0.803 (-0.006) | **0.802 (+0.133)** 🟢 |
-| Methylation | 0.788 (-0.020) | 0.732 (+0.063) 🟢 |
+| mRNA | 0.767 (-0.041) | 0.669 (-0.000) |
+| miRNA | 0.803 (-0.006) | **0.802 (+0.133)** |
+| Methylation | 0.788 (-0.020) | 0.732 (+0.063) |
 | CNV | 0.789 (-0.019) | 0.669 (-0.000) |
 
-> 🚨 **The miRNA Artifact on COAD:** Removing miRNA from COAD *improves* F1 by **+0.133** (0.669 → 0.802). The fusion model over-weights a noisy miRNA signal on the small 260-patient COAD dataset - an **original empirical finding** of this project, well-evidenced by IG attributions (all top-50 features are miRNA) and ablation results.
+> **The miRNA Artifact on COAD:** Removing miRNA from COAD *improves* F1 by **+0.133** (0.669 → 0.802). The fusion model over-weights a noisy miRNA signal on the small 260-patient COAD dataset - an **original empirical finding** of this project, well-evidenced by IG attributions (all top-50 features are miRNA) and ablation results.
 
 <p align="center">
   <img src="results/plots/ablation_modality_removal.png" width="70%" alt="Ablation A1 - Modality Removal Impact on F1">
@@ -606,7 +608,7 @@ BRCA: robust up to 20% missingness (F1 actually improves slightly - regularizing
 
 ---
 
-## 🖥️ Streamlit Demo Application
+## Streamlit Demo Application
 
 ```bash
 streamlit run app/streamlit_app.py   # Launches at http://localhost:8501
@@ -614,20 +616,20 @@ streamlit run app/streamlit_app.py   # Launches at http://localhost:8501
 
 A **~3,875-line** single-page Streamlit app with sidebar cancer/model selectors and three functional tabs:
 
-### Tab 1 - 🔮 Prediction
+### Tab 1 - Prediction
 
 Upload a patient CSV (features × samples format; sample files provided for both cancers). The app:
 
 1. Validates format & preprocesses with training-time scalers/imputers
 2. Runs selected model (XGBoost / IntermediateFusion / PathwayAwareFusion)
-3. Returns predicted subtype with **confidence % and confidence tier** (HIGH >80% 🟢 · MODERATE 50–80% 🔵 · LOW <50% 🟡)
+3. Returns predicted subtype with **confidence % and confidence tier** (HIGH 80% and above, cobalt · MODERATE 50–80%, marigold · LOW below 50%, vermilion)
 4. Shows feature attribution (SHAP waterfall for XGBoost · IG bar chart for fusion models, colour-coded by modality)
 5. Shows **Pathway-Level Attention Weights** (PathwayAwareFusion only) - top-10 KEGG pathways
 6. Optional **Groq AI Research Summary** - LLM-generated clinical context if `GROQ_API_KEY` is set
 7. Batch prediction support - upload multiple patients, download all predictions as CSV
 8. **Live IG computation via Captum** as fallback when precomputed attributions are unavailable
 
-### Tab 2 - 📊 Model Comparison
+### Tab 2 - Model Comparison
 
 No upload required. Displays:
 
@@ -643,7 +645,7 @@ No upload required. Displays:
 - Biological validation (KEGG enrichment, GO enrichment, pathway attention chart)
 - Ablation results (modality removal, fusion comparison, missing-modality curve)
 
-### Tab 3 - 🧪 Lab Data Converter
+### Tab 3 - Lab Data Converter
 
 Bridges the gap between hospital genomics lab outputs and the prediction pipeline:
 
@@ -658,26 +660,26 @@ Bridges the gap between hospital genomics lab outputs and the prediction pipelin
 5. **Download** prediction-ready CSV directly uploadable in Tab 1
 
 <details>
-<summary><strong>📁 Pre-built Test Datasets (35 files)</strong></summary>
+<summary><strong>Pre-built Test Datasets (35 files)</strong></summary>
 
 ## Pre-built Test Datasets (`app/test_datasets/`)
 
 | Category | Files | Source | Use Case |
 |----------|:-----:|--------|---------|
-| 📁 `test/` | 13 | Real TCGA held-out patients | Ground truth validation |
-| 📁 `synthetic/` | 14 | Statistically generated from class distributions | Stress testing |
-| 📁 `demo/` | 8 | Named patients with clinical backstories | Demos & presentations |
+| `test/` | 13 | Real TCGA validation-fold patients (BRCA: unseen by all three demo models; COAD: unseen by XGBoost only) | Checking predictions against true labels |
+| `synthetic/` | 14 | Statistically generated from class distributions | Stress testing |
+| `demo/` | 8 | Named patients with clinical backstories | Demos & presentations |
 
 **Named demo patients:**
 
-- 👩 **Sarah Mitchell** - Luminal A BRCA (`demo_patient_sarah_mitchell_BRCA.csv`)
-- 👨 **Robert Okonkwo** - CMS2 COAD (`demo_patient_robert_okonkwo_COAD.csv`)
-- 👩 **Amara Nwosu** - 4 separate lab-format files for Data Converter workflow testing
+- **Sarah Mitchell** - Luminal B BRCA (`demo_patient_sarah_mitchell_BRCA.csv`)
+- **Robert Okonkwo** - MSI COAD (`demo_patient_robert_okonkwo_COAD.csv`)
+- **Amara Nwosu** - 4 separate lab-format files for Data Converter workflow testing
 
 </details>
 
 <details>
-<summary><strong>📦 Precomputed Demo Artifacts (27 files in app/model_artifacts/)</strong></summary>
+<summary><strong>Precomputed Demo Artifacts (27 files in app/model_artifacts/)</strong></summary>
 
 ## Precomputed Demo Artifacts
 
@@ -700,9 +702,9 @@ Bridges the gap between hospital genomics lab outputs and the prediction pipelin
 ---
 
 <details>
-<summary><strong>💻 Computational Requirements</strong></summary>
+<summary><strong>Computational Requirements</strong></summary>
 
-## 💻 Computational Requirements
+## Computational Requirements
 
 **Hardware target:** Intel Core i7 11th Gen · 16 GB RAM · NVIDIA 4 GB VRAM · Windows 11
 
@@ -730,33 +732,33 @@ Bridges the gap between hospital genomics lab outputs and the prediction pipelin
 ---
 
 <details>
-<summary><strong>📂 Project Structure - annotated file tree</strong></summary>
+<summary><strong>Project Structure - annotated file tree</strong></summary>
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 multi-omics-cancer-subtype-classifier/
 │
-├── 📁 app/                          # Streamlit demo application (~3,875 lines)
+├── app/                             # Streamlit demo application (~3,875 lines)
 │   ├── streamlit_app.py             # 3 tabs: Prediction, Model Comparison, Data Converter
 │   ├── model_artifacts/             # 27 pre-trained models, scalers, IG attributions
 │   ├── sample_input_brca.csv        # Ready-to-upload BRCA sample
 │   ├── sample_input_coad.csv        # Ready-to-upload COAD sample
 │   └── test_datasets/               # 35 test files (real TCGA, synthetic, demo)
-│       ├── test/                    # 13 real TCGA held-out patients
+│       ├── test/                    # 13 files: real TCGA validation-fold patients
 │       ├── synthetic/               # 14 statistically generated patients
 │       └── demo/                    # 8 named patients with data cards
 │
-├── 📁 data/                         # Data directory
-│   ├── raw/                         # ⛔ Gitignored - download from Figshare
-│   ├── preprocessed/                # ⛔ Gitignored - regenerated in-memory
-│   ├── toy/                         # ✅ Committed - 50-sample BRCA subset (6 files)
-│   ├── cv_folds.json                # ✅ Canonical 5-fold splits (fixed for all models)
+├── data/                            # Data directory
+│   ├── raw/                         # Gitignored - download from Figshare
+│   ├── preprocessed/                # Gitignored - regenerated in-memory
+│   ├── toy/                         # Committed - 50-sample BRCA subset (6 files)
+│   ├── cv_folds.json                # Canonical 5-fold splits (fixed for all models)
 │   ├── sample_map.csv               # 931 samples × 4 modalities
 │   ├── dropped_samples.csv          # 0 samples dropped
 │   └── DATA_README.md               # Download instructions + checksums
 │
-├── 📁 docs/                         # Project documentation (6 files)
+├── docs/                            # Project documentation (6 files)
 │   ├── PROJECT_SNAPSHOT.md          # Comprehensive project snapshot (rev 14)
 │   ├── PROJECT_STORY.md             # Non-technical narrative overview
 │   ├── DATA_CARD.md                 # Datasheets-for-Datasets format
@@ -764,13 +766,13 @@ multi-omics-cancer-subtype-classifier/
 │   ├── PRESENTATION_NARRATION.md    # Defense presentation script
 │   └── PROJECT_FILE_TREE.md         # Annotated full file tree
 │
-├── 📁 models/                       # 40 saved model checkpoints
+├── models/                          # 40 saved model checkpoints
 │   ├── baseline_xgb/                # 10 files (5 BRCA + 5 COAD folds)
 │   ├── baseline_rf/                 # 10 files
 │   ├── intermediate_fusion/         # 10 .pt files
 │   └── pathway_fusion/              # 10 .pt files
 │
-├── 📁 notebooks/                    # 7 Jupyter notebooks
+├── notebooks/                       # 7 Jupyter notebooks
 │   ├── 00_data_inspect.ipynb        # EDA, shape checks, class distributions
 │   ├── 01_preprocessing.ipynb       # Preprocessing pipeline + 49-check verification
 │   ├── 02_baselines.ipynb           # XGBoost + RF training + SHAP
@@ -779,7 +781,7 @@ multi-omics-cancer-subtype-classifier/
 │   ├── 04b_ablations.ipynb          # Modality removal + missing-data curves
 │   └── 04.5_pathway_fusion.ipynb    # PathwayAwareFusion experiment
 │
-├── 📁 results/                      # 175 results files
+├── results/                         # 175 results files
 │   ├── metrics/                     # 17 CSVs + 40 NPZ (model comparison, AUC, significance, runtime)
 │   ├── plots/                       # 52 plots (ROC curves, confusion matrices, training curves)
 │   ├── shap/                        # 37 SHAP files (xgb/ · rf/ · fusion/)
@@ -787,7 +789,7 @@ multi-omics-cancer-subtype-classifier/
 │   ├── calibration/                 # 9 files (ECE/MCE/Brier + reliability diagrams)
 │   └── qc/                          # 2 QC JSON reports
 │
-├── 📁 scripts/                      # 24 Python scripts
+├── scripts/                         # 24 Python scripts
 │   ├── train_baselines.py           # XGBoost + RF 5-fold CV
 │   ├── train_fusion.py              # IntermediateFusion 5-fold CV
 │   ├── train_pathway_fusion.py      # PathwayAwareFusion 5-fold CV
@@ -811,7 +813,7 @@ multi-omics-cancer-subtype-classifier/
 │   ├── verify_label_alignment.py    # SHA-256 checksum guards
 │   └── validate_artifacts.py        # Demo artifact consistency check
 │
-├── 📁 src/                          # 7 core modules (~2,235 lines)
+├── src/                             # 7 core modules (~2,235 lines)
 │   ├── utils.py                     # set_seeds(), load_config(), log_experiment(), get_device()
 │   ├── data_loader.py               # load_modality(), load_labels(), get_common_samples()
 │   ├── preprocessing.py             # PerModalityImputer, PerModalityScaler, prepare_fold_data()
@@ -820,7 +822,7 @@ multi-omics-cancer-subtype-classifier/
 │   ├── explainability.py            # SHAP, Integrated Gradients, KEGG/GO enrichment
 │   └── patient_converter.py         # Lab CSV → prediction-ready row (4 format transforms)
 │
-├── 📁 tests/                        # 10 test modules, 32 tests (all pass)
+├── tests/                           # 10 test modules, 32 tests (all pass)
 │   ├── test_models.py               # Model shapes, forward passes, attention normalization
 │   ├── test_preprocessing.py        # Imputer, scaler, fold data integrity
 │   ├── test_data_loader.py          # Data loading, label alignment
@@ -832,8 +834,9 @@ multi-omics-cancer-subtype-classifier/
 │   ├── test_cv_folds_enforcement.py # AST check: training scripts use load_cv_folds()
 │   └── test_dashboard_preprocessing_equivalence.py  # Inference preprocessing = training preprocessing
 │
+├── assets/                          # Logo (SVG + PNG) and brand colours (BRAND.md)
 ├── .github/workflows/ci.yml         # GitHub Actions CI (test + lint jobs)
-├── config.yaml                      # 🔑 Single source of truth - all hyperparameters
+├── config.yaml                      # Single source of truth - all hyperparameters
 ├── requirements.txt                 # 150 pinned packages
 ├── experiment_log.csv               # 130 canonical experiment rows
 ├── CHANGELOG.md                     # v0.0-scaffold → v1.1-audit release history
@@ -852,65 +855,66 @@ multi-omics-cancer-subtype-classifier/
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Category | Technology | Version |
 |----------|------------|:-------:|
-| **Language** | Python | <img alt="Python" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" /> |
-| **Deep Learning** | PyTorch + CUDA | <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.7.1%20%2B%20CUDA%2011.8-EE4C2C?logo=pytorch&logoColor=white" /> |
-| **ML Baselines** | XGBoost | <img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-2.1.4-EC6B23?logo=xgboost&logoColor=white" /> |
-| **ML Utilities** | scikit-learn | <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-1.6.1-F7931E?logo=scikitlearn&logoColor=white" /> |
-| **Explainability** | SHAP | <img alt="SHAP" src="https://img.shields.io/badge/SHAP-0.49.1-FF6F00" /> |
-| **Deep Attribution** | Captum (Integrated Gradients) | <img alt="Captum" src="https://img.shields.io/badge/Captum-0.8.0-4B8BBE" /> |
-| **Pathway Analysis** | gseapy (KEGG + GO via Enrichr) | <img alt="gseapy" src="https://img.shields.io/badge/gseapy-1.1.11-6A5ACD" /> |
-| **Demo App** | Streamlit | <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-1.50.0-FF4B4B?logo=streamlit&logoColor=white" /> |
-| **AI Summaries** | Groq SDK | <img alt="Groq SDK" src="https://img.shields.io/badge/Groq%20SDK-%E2%89%A50.9.0-000000" /> |
-| **Visualisation** | Plotly + Matplotlib + Seaborn | <img alt="Plotly" src="https://img.shields.io/badge/Plotly-6.5.2-3F4F75?logo=plotly&logoColor=white" /> <img alt="Matplotlib" src="https://img.shields.io/badge/Matplotlib-3.9.4-11557C" /> <img alt="Seaborn" src="https://img.shields.io/badge/Seaborn-0.13.2-76B7B2" /> |
-| **Notebooks** | JupyterLab | <img alt="JupyterLab" src="https://img.shields.io/badge/JupyterLab-4.5.7-F37626?logo=jupyter&logoColor=white" /> |
-| **Data** | NumPy + Pandas | <img alt="NumPy" src="https://img.shields.io/badge/NumPy-1.26.4-013243?logo=numpy&logoColor=white" /> <img alt="Pandas" src="https://img.shields.io/badge/Pandas-2.3.3-150458?logo=pandas&logoColor=white" /> |
-| **CI/CD** | GitHub Actions | <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-ubuntu--latest-2088FF?logo=githubactions&logoColor=white" /> |
+| **Language** | Python | <img alt="Python" src="https://img.shields.io/badge/Python-3.11-1A3FC4?logo=python&logoColor=white" /> |
+| **Deep Learning** | PyTorch + CUDA | <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.7.1%20%2B%20CUDA%2011.8-1A3FC4?logo=pytorch&logoColor=white" /> |
+| **ML Baselines** | XGBoost | <img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-2.1.4-1A3FC4?logo=xgboost&logoColor=white" /> |
+| **ML Utilities** | scikit-learn | <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-1.6.1-1A3FC4?logo=scikitlearn&logoColor=white" /> |
+| **Explainability** | SHAP | <img alt="SHAP" src="https://img.shields.io/badge/SHAP-0.49.1-1A3FC4" /> |
+| **Deep Attribution** | Captum (Integrated Gradients) | <img alt="Captum" src="https://img.shields.io/badge/Captum-0.8.0-1A3FC4" /> |
+| **Pathway Analysis** | gseapy (KEGG + GO via Enrichr) | <img alt="gseapy" src="https://img.shields.io/badge/gseapy-1.1.11-1A3FC4" /> |
+| **Demo App** | Streamlit | <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-1.50.0-1A3FC4?logo=streamlit&logoColor=white" /> |
+| **AI Summaries** | Groq SDK | <img alt="Groq SDK" src="https://img.shields.io/badge/Groq%20SDK-%E2%89%A50.9.0-1A3FC4" /> |
+| **Visualisation** | Plotly + Matplotlib + Seaborn | <img alt="Plotly" src="https://img.shields.io/badge/Plotly-6.5.2-1A3FC4?logo=plotly&logoColor=white" /> <img alt="Matplotlib" src="https://img.shields.io/badge/Matplotlib-3.9.4-1A3FC4" /> <img alt="Seaborn" src="https://img.shields.io/badge/Seaborn-0.13.2-1A3FC4" /> |
+| **Notebooks** | JupyterLab | <img alt="JupyterLab" src="https://img.shields.io/badge/JupyterLab-4.5.7-1A3FC4?logo=jupyter&logoColor=white" /> |
+| **Data** | NumPy + Pandas | <img alt="NumPy" src="https://img.shields.io/badge/NumPy-1.26.4-1A3FC4?logo=numpy&logoColor=white" /> <img alt="Pandas" src="https://img.shields.io/badge/Pandas-2.3.3-1A3FC4?logo=pandas&logoColor=white" /> |
+| **CI/CD** | GitHub Actions | <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-ubuntu--latest-1A3FC4?logo=githubactions&logoColor=white" /> |
 
 ---
 
-## 🔬 Key Scientific Findings
+## Key Scientific Findings
 
 > These are the **original empirical contributions** of this project:
 
-1. **🏆 Pathway priors rescue small datasets.** PathwayAwareFusion achieves F1=0.738 on 260-patient COAD, a **+6.9% improvement** over IntermediateFusion - the largest gain in the project - precisely where data was scarcest. The KEGG biological prior compensated for limited training samples. On larger BRCA (671 patients), the gain was negligible (-0.008).
+1. **Pathway priors may help on small datasets.** PathwayAwareFusion has the highest mean F1 of the four main models on 260-patient COAD (0.738, +0.069 over IntermediateFusion). The difference is not statistically significant (p=0.31), and the EarlyFusionMLP ablation scored higher still (0.751). On BRCA (671 patients) the two fusion models were essentially tied (-0.008).
 
-2. **🚨 The miRNA artifact.** Removing miRNA from IntermediateFusion COAD *improves* F1 from 0.669 to **0.802 (+0.133)**. A modality was actively harming performance. IG attributions confirm: all top-50 features are miRNA, exposing over-weighting of a noisy 200-feature module on a 260-sample dataset. This is a **genuine negative finding** with strong quantitative evidence.
+2. **The miRNA artifact.** Removing miRNA from IntermediateFusion COAD *improves* F1 from 0.669 to **0.802 (+0.133)**. A modality was actively harming performance. IG attributions confirm: all top-50 features are miRNA, exposing over-weighting of a noisy 200-feature module on a 260-sample dataset. This is a **genuine negative finding** with strong quantitative evidence.
 
-3. **⚖️ Deep learning ≈ XGBoost at sufficient scale.** IntermediateFusion vs XGBoost on BRCA: ΔF1=+0.014, p=0.625, Cohen's d=0.197 (trivial). The deep architecture with 4M parameters is statistically indistinguishable from 300 gradient-boosted trees on this 671-patient dataset.
+3. **Deep learning ≈ XGBoost at sufficient scale.** IntermediateFusion vs XGBoost on BRCA: ΔF1=+0.014, p=0.625, Cohen's d=0.197 (trivial). The deep architecture with 4M parameters is statistically indistinguishable from 300 gradient-boosted trees on this 671-patient dataset.
 
-4. **📊 AUC, F1, and calibration tell three different stories.** Random Forest achieves the best AUC (0.971) yet the worst F1 (0.602) and worst calibration (ECE=0.145) on BRCA. XGBoost ranks second in both AUC and F1, but best in calibration (ECE=0.068). No single metric is sufficient for evaluating medical AI. The triple-metric split - where ranking ability, decision quality, and confidence reliability disagree - is a core thesis discussion point. See the [Calibration Analysis](#-calibration-analysis) section.
+4. **AUC, F1, and calibration tell three different stories.** Random Forest achieves the best AUC (0.971) yet the worst F1 (0.602) and worst calibration (ECE=0.145) on BRCA. XGBoost ranks second in both AUC and F1, but best in calibration (ECE=0.068). No single metric is sufficient for evaluating medical AI. The triple-metric split - where ranking ability, decision quality, and confidence reliability disagree - is a core thesis discussion point. See the [Calibration Analysis](#calibration-analysis) section.
 
-5. **🧬 Biologically plausible enrichment for BRCA.** KEGG cell cycle (p=3.07×10⁻⁵) and p53 signaling (p=1.29×10⁻²) enriched from IntermediateFusion BRCA IG features - known cancer driver pathways. 57 significant GO terms, all mitosis-related. Zero enrichment found for XGBoost or any COAD model.
+5. **Biologically plausible enrichment for BRCA.** KEGG cell cycle (p=3.07×10⁻⁵) and p53 signaling (p=1.29×10⁻²) enriched from IntermediateFusion BRCA IG features - known cancer driver pathways. 57 significant GO terms, all mitosis-related. Zero enrichment found for XGBoost or any COAD model.
 
-6. **📉 Simpler is sometimes better.** EarlyFusionMLP (one MLP, early concat) beats IntermediateFusion on COAD (0.751 vs 0.669). The modality-separation advantage requires sufficient data per modality per encoder.
+6. **Simpler is sometimes better.** EarlyFusionMLP (one MLP, early concat) beats IntermediateFusion on COAD (0.751 vs 0.669). The modality-separation advantage requires sufficient data per modality per encoder.
 
-7. **🛡️ BRCA robustness under missingness.** At 20% missing data, BRCA F1 actually *improves* to 0.831 (a mild regularization effect). At 50% missingness, F1 is still 0.749 - only 7% relative decline from the 0.808 baseline.
+7. **BRCA robustness under missingness.** At 20% missing data, BRCA F1 is 0.831, no worse than the 0.808 with complete data (the difference is within fold-to-fold variation). At 50% missingness, F1 is still 0.749 - only 7% relative decline from the 0.808 baseline.
 
 ---
 
-## ⚠️ Known Limitations
+## Known Limitations
 
 | # | Issue | Impact | Documentation |
 |---|-------|--------|---------------|
 | 1 | **Global ANOVA feature pre-selection** - top features chosen from ALL samples before CV splitting; mild label leakage | All F1 scores slightly inflated; label shuffle gives F1=0.38 (BRCA) and 0.53 (COAD) vs expected 0.20/0.25 | `docs/DATA_CARD.md`, preprocessing report |
 | 2 | **miRNA over-weighting on COAD** - miRNA removal improves F1 by +0.133 | IntermediateFusion COAD results artificially deflated | `results/metrics/ablation_modality_removal.csv` |
-| 3 | **CMS4 has only 4 patients** - some folds contain zero CMS4 samples | COAD fold 0 AUC = NaN; per-class COAD metrics unreliable | `results/metrics/auc_scores.csv` |
+| 3 | **POLE has only 4 patients** - fold 0 has none in validation | COAD fold 0 AUC = NaN; per-class COAD metrics unreliable | `results/metrics/auc_scores.csv` |
 | 4 | **High COAD variance** - F1 std 0.09–0.14 vs BRCA 0.05–0.07 | Small dataset instability; PathwayFusion COAD F1 std=0.142 | `model_comparison.csv` |
 | 5 | **BRCA miRNA 45.4% NaN** - 166/366 probes not assayed | miRNA signal incomplete for BRCA | `PerModalityImputer` zero-fills |
 | 6 | **Pathway attention weights nearly uniform** (0.003–0.004 range) | Attention mechanism did not learn strong pathway focus; limited KEGG coverage (35–37%) | `results/enrichment/pathway_attention_scores.csv` |
 | 7 | **No independent test set** - all metrics from 5-fold CV | Performance estimates not validated on independent cohorts | All results sections |
 | 8 | **Single-sample normalisation is approximate** | Lab Data Converter cannot correct batch effects between sequencing platforms | Data Converter tab warning |
+| 9 | **Early stopping uses the scoring fold** - deep models keep the checkpoint with the lowest loss on the same validation fold that is then reported | Deep-model scores are likely optimistic compared with XGBoost and Random Forest | `scripts/train_fusion.py`, `scripts/train_pathway_fusion.py` |
 
 ---
 
 <details>
-<summary><strong>🏛️ Reproducibility Guarantees</strong></summary>
+<summary><strong>Reproducibility Guarantees</strong></summary>
 
-## 🏛️ Reproducibility Guarantees
+## Reproducibility Guarantees
 
 This project is engineered for full reproducibility:
 
@@ -932,9 +936,9 @@ python -m pytest tests/ -v                          # 32 tests, all pass
 ---
 
 <details>
-<summary><strong>🔁 CI/CD</strong></summary>
+<summary><strong>CI/CD</strong></summary>
 
-## 🔁 CI/CD
+## CI/CD
 
 GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `dev` and every PR targeting `main`:
 
@@ -947,7 +951,7 @@ GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `dev`
 
 ---
 
-## 📚 Citation & Data
+## Citation & Data
 
 **Dataset:**
 
@@ -975,9 +979,9 @@ GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `dev`
 ---
 
 <details>
-<summary><strong>🗂️ Changelog Highlights</strong></summary>
+<summary><strong>Changelog Highlights</strong></summary>
 
-## 🗂️ Changelog Highlights
+## Changelog Highlights
 
 | Tag | Date | Milestone |
 |-----|------|-----------|
@@ -996,7 +1000,7 @@ GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `dev`
 
 ---
 
-## 👤 Author
+## Author
 
 <table>
 <tr>
@@ -1014,7 +1018,7 @@ NSBM Green University · Department of Computer Science<br>
 
 <div align="center">
 
-**Keywords:** multi-omics cancer classification · deep learning cancer subtype prediction · intermediate fusion neural network · pathway attention encoder · KEGG pathway analysis · TCGA breast cancer · BRCA molecular subtypes · colon cancer CMS subtypes · SHAP explainability · Integrated Gradients · cancer genomics machine learning · PyTorch bioinformatics · multi-modal data fusion · precision oncology · computational pathology · XGBoost genomics · cancer subtype classifier · mRNA miRNA methylation CNV integration · 5-fold cross-validation genomics · Streamlit bioinformatics demo
+**Keywords:** multi-omics cancer classification · deep learning cancer subtype prediction · intermediate fusion neural network · pathway attention encoder · KEGG pathway analysis · TCGA breast cancer · BRCA molecular subtypes · colorectal cancer molecular subtypes · SHAP explainability · Integrated Gradients · cancer genomics machine learning · PyTorch bioinformatics · multi-modal data fusion · precision oncology · computational pathology · XGBoost genomics · cancer subtype classifier · mRNA miRNA methylation CNV integration · 5-fold cross-validation genomics · Streamlit bioinformatics demo
 
 ---
 

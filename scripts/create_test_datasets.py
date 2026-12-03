@@ -65,21 +65,20 @@ SUBTYPE_DESCRIPTIONS = {
         ),
     },
     "GS-COAD": {
-        "CMS1 (MSI/Immune)": (
-            "Microsatellite-unstable (MSI-H), hypermutated, strong immune infiltration. "
-            "Best prognosis. Responds to immune checkpoint inhibitors (pembrolizumab)."
+        "CIN": (
+            "Chromosomal instability: widespread copy-number changes, usually with "
+            "APC and TP53 mutations. The most common group in this cohort."
         ),
-        "CMS2 (Canonical)": (
-            "WNT/MYC activation, chromosomal instability (CIN). Most common CMS subtype. "
-            "Standard chemotherapy (FOLFOX/FOLFIRI) as primary treatment."
+        "MSI": (
+            "Microsatellite instability: defective mismatch repair, high mutation "
+            "burden, strong immune infiltration. Checkpoint inhibitors are relevant."
         ),
-        "CMS3 (Metabolic)": (
-            "KRAS mutations, metabolic dysregulation. Intermediate prognosis. "
-            "Anti-EGFR therapy typically less effective due to KRAS mutations."
+        "GS": (
+            "Genomically stable: few copy-number changes and no hypermutation."
         ),
-        "CMS4 (Mesenchymal)": (
-            "Epithelial-to-mesenchymal transition, TGF-β activation. Worst prognosis, "
-            "highest relapse rate. Potential targets: VEGF pathway, TGF-β inhibition."
+        "POLE": (
+            "POLE proofreading-domain mutation with an ultramutated genome. "
+            "Very rare in this cohort."
         ),
     },
 }
@@ -126,7 +125,7 @@ def create_test_datasets_for_cancer(
     with open(f"app/model_artifacts/config_{c}.json") as f:
         demo_cfg = json.load(f)
     feature_names = demo_cfg["feature_names"]
-    class_names: dict = demo_cfg["class_names"]  # {"0": "Basal-like", ...}
+    class_names: dict = demo_cfg["class_names"]  # {"0": "Luminal A", ...}
     total_features = demo_cfg["total_features"]
 
     # --- Best fold val set ---
@@ -324,7 +323,7 @@ Single-sample files (test_{cancer}_single_*.csv):
   • 1 row = 1 real TCGA patient
   • XGBoost: shows SHAP waterfall plot
   • Fusion: attribution shown if sample_id is in precomputed list
-  • Expected prediction is in the filename (e.g., Luminal_A)
+  • True subtype is in the filename (e.g., Luminal_A)
 
 Batch file (test_{cancer}_batch.csv):
   • 16-20 rows covering all subtypes

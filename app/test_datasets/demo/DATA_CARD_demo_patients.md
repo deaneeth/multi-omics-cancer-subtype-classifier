@@ -14,35 +14,35 @@ Each file represents one fictional patient with a complete 4-modality multi-omic
 
 ## The Two Patients
 
-### 1. Sarah Mitchell — Breast Cancer (Luminal A)
+### 1. Sarah Mitchell — Breast Cancer (Luminal B)
 
 | Field | Value |
 |---|---|
 | File | `demo_patient_sarah_mitchell_BRCA.csv` |
 | Sample ID | PT-2026-BRCA-0047 |
-| Age/Sex | 58 years old, Female |
+| Age/Sex | 47 years old, Female |
 | Diagnosis | Invasive ductal carcinoma, right breast |
-| Clinical info | ER+, PR+, HER2-, Ki-67 12% (low), BRCA1/2 wild-type |
+| Clinical info | ER+, PR+, HER2-, Ki-67 28% (high), BRCA1/2 wild-type |
 | Cancer type | GS-BRCA |
-| Ground truth | Luminal A |
+| Ground truth | Luminal B |
 | File shape | 1 row x 15,367 columns (sample_id + 15,366 features) |
 
-**Why Luminal A?** This is the most common "good prognosis" breast cancer subtype — hormone-receptor positive, slow-growing, typically treated with tamoxifen alone. Represents 19.7% of the BRCA dataset.
+**Why Luminal B?** It is hormone-receptor positive like Luminal A but proliferates faster, so chemotherapy is more often considered alongside hormone therapy. Represents 19.7% of the BRCA dataset.
 
-### 2. Robert Okonkwo — Colon Cancer (CMS2 Canonical)
+### 2. Robert Okonkwo — Colon Cancer (MSI)
 
 | Field | Value |
 |---|---|
 | File | `demo_patient_robert_okonkwo_COAD.csv` |
 | Sample ID | PT-2026-COAD-0062 |
-| Age/Sex | 64 years old, Male |
+| Age/Sex | 62 years old, Male |
 | Diagnosis | Colon adenocarcinoma, ascending colon |
-| Clinical info | Microsatellite stable (MSS), WNT/MYC pathway activation |
+| Clinical info | Microsatellite instability-high, mismatch-repair deficient |
 | Cancer type | GS-COAD |
-| Ground truth | CMS2 (Canonical) |
+| Ground truth | MSI |
 | File shape | 1 row x 15,201 columns (sample_id + 15,200 features) |
 
-**Why CMS2?** This is the "canonical" WNT-driven colon cancer subtype — the most common in clinical practice, typically microsatellite-stable, responds to standard chemotherapy (FOLFOX). Represents 18.5% of the COAD dataset.
+**Why MSI?** Microsatellite-unstable colon cancers carry many mutations and draw a strong immune response, and MSI status changes treatment decisions (checkpoint inhibitors are relevant). Represents 18.5% of the COAD dataset.
 
 ---
 
@@ -64,7 +64,7 @@ PT-2026-BRCA-0047,0.4521,-1.2034,...,-0.631,...,2.534,...,0.649,...
 
 ## How These Were Generated
 
-**Script:** `scripts/create_lab_patient_files.py` (Sarah and Robert were generated in an earlier session using the same methodology)
+**Script:** `scripts/create_demo_patients.py`
 
 **Method:**
 1. Loaded the training data for the target subtype class from the best CV fold
@@ -75,29 +75,31 @@ PT-2026-BRCA-0047,0.4521,-1.2034,...,-0.631,...,2.534,...,0.649,...
 6. Added `sample_id` as the first column
 7. Saved as CSV ready for direct upload
 
-**Seeds:** Different random seeds used for each patient to ensure distinct profiles.
+**Seed:** Fixed in the script, so the profiles are reproducible.
 
 ---
 
 ## Expected Prediction Results
 
-### Sarah Mitchell (BRCA, Luminal A)
+Measured with the checked-in model artifacts.
 
-| Model | Expected Prediction | Expected Confidence |
+### Sarah Mitchell (BRCA, Luminal B)
+
+| Model | Prediction | Confidence |
 |---|---|---|
-| XGBoost | Luminal A | >90% |
-| Intermediate Fusion | Luminal A | >85% |
-| Pathway-Aware Fusion | Luminal A | >85% |
+| XGBoost | Luminal B | 97.5% |
+| Intermediate Fusion | Luminal B | 87.0% |
+| Pathway-Aware Fusion | Luminal B | 93.9% |
 
-### Robert Okonkwo (COAD, CMS2)
+### Robert Okonkwo (COAD, MSI)
 
-| Model | Expected Prediction | Expected Confidence |
+| Model | Prediction | Confidence |
 |---|---|---|
-| XGBoost | CMS2 (Canonical) | >80% |
-| Intermediate Fusion | CMS2 (Canonical) | >75% |
-| Pathway-Aware Fusion | CMS2 (Canonical) | >80% |
+| XGBoost | MSI | 79.8% |
+| Intermediate Fusion | MSI | 99.7% |
+| Pathway-Aware Fusion | MSI | 100.0% |
 
-**Note:** COAD confidence is generally lower than BRCA because the COAD dataset is smaller (260 vs 671 patients) and has higher class imbalance.
+**Note:** These profiles are sampled from training-class statistics, so high confidence is expected and says nothing about accuracy on new patients.
 
 ---
 

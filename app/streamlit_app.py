@@ -6,6 +6,7 @@ Cancer subtype prediction from multi-omics CSV upload.
 Launch:  streamlit run app/streamlit_app.py
 """
 
+import base64
 import json
 import os
 import sys
@@ -101,20 +102,20 @@ def get_groq_api_key() -> str:
 _DARK_CONFIG_TOML = """\
 [theme]
 base = "dark"
-primaryColor = "#3b82f6"
-backgroundColor = "#0b1220"
-secondaryBackgroundColor = "#0f172a"
-textColor = "#e2e8f0"
+primaryColor = "#5E7CF2"
+backgroundColor = "#0D1015"
+secondaryBackgroundColor = "#12151C"
+textColor = "#F1F2F3"
 font = "sans serif"
 """
 
 _LIGHT_CONFIG_TOML = """\
 [theme]
 base = "light"
-primaryColor = "#2563eb"
-backgroundColor = "#f6f8fb"
-secondaryBackgroundColor = "#f1f5f9"
-textColor = "#0f172a"
+primaryColor = "#1A3FC4"
+backgroundColor = "#F1F2F3"
+secondaryBackgroundColor = "#E9EBEE"
+textColor = "#12151C"
 font = "sans serif"
 """
 
@@ -148,8 +149,18 @@ FONT_HEADING = "Space Grotesk"
 FONT_BODY = "Source Sans 3"
 PLOTLY_FONT = f"{FONT_BODY}, sans-serif"
 
-# Consistent chart color palette (no purple for clinical light theme)
-CHART_COLORS = ["#3b82f6", "#06b6d4", "#22c55e", "#f59e0b", "#ef4444", "#14b8a6"]
+# Brand palette (see assets/BRAND.md). Series order: cobalt, marigold, sky,
+# vermilion, grey. The order is the same in both themes so a colour always
+# means the same entity.
+SERIES_LIGHT = ["#1A3FC4", "#E9A80E", "#3E9BDC", "#EF4A26", "#6E6A66"]
+SERIES_DARK = ["#5E7CF2", "#C98F0C", "#2E9AD6", "#E5502E", "#8F8A85"]
+# Subtype name -> series slot, so each subtype keeps one colour across charts.
+SUBTYPE_SLOTS = {
+    "Luminal A": 0, "HER2-enriched": 1, "Luminal B": 2, "Basal-like": 3, "Normal-like": 4,
+    "CIN": 0, "MSI": 1, "GS": 2, "POLE": 3,
+}
+LOGO_PNG = os.path.join(PROJECT_ROOT, "assets", "logo.png")
+LOGO_SVG = os.path.join(PROJECT_ROOT, "assets", "logo.svg")
 GROQ_PRIMARY_MODEL = "llama-3.3-70b-versatile"
 GROQ_FALLBACK_MODEL = "llama-3.1-8b-instant"
 GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -159,29 +170,33 @@ def get_theme_tokens(theme: str) -> dict:
     theme = (theme or "light").lower()
     if theme == "dark":
         return {
-            "plotly_font": "#cbd5e1",
-            "plotly_grid": "rgba(148,163,184,0.25)",
-            "plotly_axis": "rgba(148,163,184,0.3)",
-            "plotly_muted": "rgba(148,163,184,0.18)",
-            "plotly_highlight": "#60a5fa",
-            "plotly_green": "#34d399",
-            "plotly_red": "#f87171",
-            "mpl_text": "#cbd5e1",
-            "mpl_spine": "#475569",
-            "table_highlight": "rgba(16,185,129,0.18)",
+            "series": SERIES_DARK,
+            "plotly_font": "#C3C9D2",
+            "plotly_grid": "rgba(162,169,180,0.18)",
+            "plotly_axis": "rgba(162,169,180,0.32)",
+            "plotly_muted": "#3C4450",
+            "plotly_highlight": "#5E7CF2",
+            "toward": "#E5502E",
+            "away": "#5E7CF2",
+            "mpl_text": "#C3C9D2",
+            "mpl_spine": "#3C4450",
+            "table_highlight": "rgba(94,124,242,0.28)",
         }
     return {
-        "plotly_font": "#334155",
-        "plotly_grid": "rgba(15,23,42,0.12)",
-        "plotly_axis": "rgba(15,23,42,0.18)",
-        "plotly_muted": "rgba(15,23,42,0.12)",
-        "plotly_highlight": "#2563eb",
-        "plotly_green": "#059669",
-        "plotly_red": "#dc2626",
-        "mpl_text": "#334155",
-        "mpl_spine": "#94a3b8",
-        "table_highlight": "rgba(5,150,105,0.16)",
+        "series": SERIES_LIGHT,
+        "plotly_font": "#383F4A",
+        "plotly_grid": "rgba(18,21,28,0.10)",
+        "plotly_axis": "rgba(18,21,28,0.22)",
+        "plotly_muted": "#C9CED6",
+        "plotly_highlight": "#1A3FC4",
+        "toward": "#EF4A26",
+        "away": "#1A3FC4",
+        "mpl_text": "#383F4A",
+        "mpl_spine": "#BCC2CB",
+        "table_highlight": "rgba(26,63,196,0.14)",
     }
+
+
 # =====================================================================
 # Cached Loading Functions — loaded once, reused across reruns
 # =====================================================================
@@ -799,7 +814,7 @@ validated for clinical use."
 def apply_plotly_theme(fig, theme_tokens: dict):
     """Apply consistent theme to any Plotly figure (light/dark aware)."""
     fig.update_layout(
-        colorway=CHART_COLORS,
+        colorway=theme_tokens["series"],
         plot_bgcolor="rgba(0,0,0,0)",
         paper_bgcolor="rgba(0,0,0,0)",
         font=dict(family=PLOTLY_FONT, color=theme_tokens["plotly_font"], size=12),
@@ -907,7 +922,13 @@ def render_shap_waterfall(
     explanation = compute_shap_explanation(model, X_scaled, sample_idx)
     explanation.feature_names = cfg["feature_names"]
 
-    shap.plots.waterfall(explanation, max_display=15, show=False)
+    with shap.plots._style.style_context(
+        primary_color_positive=theme_tokens["toward"],
+        primary_color_negative=theme_tokens["away"],
+        secondary_color_positive=theme_tokens["toward"],
+        secondary_color_negative=theme_tokens["away"],
+    ):
+        shap.plots.waterfall(explanation, max_display=15, show=False)
     fig = plt.gcf()
     fig.patch.set_facecolor("none")
     for a in fig.get_axes():
@@ -928,55 +949,22 @@ def render_shap_waterfall(
 def render_pipeline_diagram():
     """Render pipeline diagram with premium step cards."""
     steps = [
-        (
-            "📁",
-            "CSV Upload",
-            "Multi-omics data (features x samples)",
-            "var(--accent-blue-soft)",
-            "var(--accent-blue-border)",
-        ),
-        (
-            "⚙️",
-            "Preprocessing",
-            "Transpose + StandardScaler normalization",
-            "var(--accent-amber-soft)",
-            "var(--accent-amber-border)",
-        ),
-        (
-            "🧠",
-            "Model Inference",
-            "XGBoost, Intermediate Fusion, or Pathway-Aware Fusion",
-            "var(--accent-cyan-soft)",
-            "var(--accent-cyan-border)",
-        ),
-        (
-            "🎯",
-            "Prediction",
-            "Subtype classification + confidence",
-            "var(--accent-green-soft)",
-            "var(--accent-green-border)",
-        ),
-        (
-            "🔍",
-            "Explanation",
-            "SHAP waterfall feature importance",
-            "var(--accent-blue-soft)",
-            "var(--accent-blue-border)",
-        ),
+        ("CSV Upload", "Multi-omics data (features x samples)"),
+        ("Preprocessing", "Imputation + per-modality z-score normalization"),
+        ("Model Inference", "XGBoost, Intermediate Fusion, or Pathway-Aware Fusion"),
+        ("Prediction", "Subtype classification + confidence"),
+        ("Explanation", "SHAP or Integrated Gradients feature attribution"),
     ]
 
     parts = []
-    for i, (icon, title, desc, bg_color, border_color) in enumerate(steps):
+    for i, (title, desc) in enumerate(steps):
         parts.append(
             '<div class="pipeline-step">'
-            '<div class="step-icon" style="background:{bg};border:1px solid {bc};">'
-            "{icon}</div>"
+            '<div class="step-icon">{num}</div>'
             '<div class="step-text">'
             '<div class="step-title">{title}</div>'
             '<div class="step-desc">{desc}</div>'
-            "</div></div>".format(
-                icon=icon, title=title, desc=desc, bg=bg_color, bc=border_color
-            )
+            "</div></div>".format(num=i + 1, title=title, desc=desc)
         )
         if i < len(steps) - 1:
             parts.append('<div class="pipeline-arrow">↓</div>')
@@ -991,7 +979,7 @@ def render_pipeline_diagram():
 
 def section_divider():
     st.markdown(
-        '<div style="height:1px;background:linear-gradient(90deg,transparent,var(--divider-color),transparent);margin:28px 0;"></div>',
+        '<div style="height:1px;background:var(--divider-color);margin:28px 0;"></div>',
         unsafe_allow_html=True,
     )
 
@@ -1013,99 +1001,95 @@ CUSTOM_CSS = """
 
 /* ── ROOT VARIABLES (Light default) ── */
 :root {
-    --bg-deepest: #f6f8fb;
-    --bg-card: #ffffff;
-    --bg-elevated: #f1f5f9;
-    --bg-hover: #e2e8f0;
-    --bg-sidebar: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
-    --border-subtle: rgba(15,23,42,0.12);
-    --border-hover: rgba(15,23,42,0.2);
-    --text-primary: #0f172a;
-    --text-secondary: #334155;
-    --text-muted: #64748b;
-    --accent-blue: #2563eb;
-    --accent-cyan: #0891b2;
-    --accent-green: #059669;
-    --accent-amber: #d97706;
-    --accent-red: #dc2626;
-    --gradient-blue: linear-gradient(135deg, #2563eb, #0891b2);
-    --gradient-green: linear-gradient(135deg, #059669, #0ea5a5);
-    --gradient-amber: linear-gradient(135deg, #d97706, #dc2626);
+    --bg-deepest: #F1F2F3;
+    --bg-card: #FFFFFF;
+    --bg-elevated: #E9EBEE;
+    --bg-hover: #D9DDE1;
+    --bg-sidebar: #E9EBEE;
+    --border-subtle: #D9DDE1;
+    --border-hover: #BCC2CB;
+    --text-primary: #12151C;
+    --text-secondary: #383F4A;
+    --text-muted: #59606A;
+    --accent-blue: #1A3FC4;
+    --accent-cyan: #1A3FC4;
+    --accent-green: #1A3FC4;
+    --accent-amber: #8A6100;
+    --accent-red: #C73512;
     --radius: 12px;
-    --shadow-card: 0 8px 24px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.06);
-    --shadow-glow-blue: 0 0 18px rgba(37,99,235,0.18);
-    --divider-color: rgba(15,23,42,0.12);
-    --chip-blue-bg: rgba(37,99,235,0.12);
-    --chip-blue-text: #1d4ed8;
-    --chip-cyan-bg: rgba(8,145,178,0.12);
-    --chip-cyan-text: #0e7490;
-    --chip-green-bg: rgba(5,150,105,0.12);
-    --chip-green-text: #047857;
-    --chip-amber-bg: rgba(217,119,6,0.12);
-    --chip-amber-text: #b45309;
-    --tone-success-bg: rgba(5,150,105,0.12);
-    --tone-success-border: rgba(5,150,105,0.3);
-    --tone-success-text: #047857;
-    --tone-warning-bg: #fffbeb;
-    --tone-warning-border: #f59e0b;
-    --tone-warning-text: #92400e;
-    --accent-blue-soft: rgba(37,99,235,0.12);
-    --accent-blue-border: rgba(37,99,235,0.3);
-    --accent-cyan-soft: rgba(8,145,178,0.12);
-    --accent-cyan-border: rgba(8,145,178,0.3);
-    --accent-green-soft: rgba(5,150,105,0.12);
-    --accent-green-border: rgba(5,150,105,0.3);
-    --accent-amber-soft: rgba(217,119,6,0.12);
-    --accent-amber-border: rgba(217,119,6,0.3);
+    --shadow-card: 0 1px 2px rgba(18,21,28,0.06);
+    --divider-color: #D9DDE1;
+    --chip-blue-bg: #FFFFFF;
+    --chip-blue-text: #12151C;
+    --chip-cyan-bg: #FFFFFF;
+    --chip-cyan-text: #12151C;
+    --chip-green-bg: #FFFFFF;
+    --chip-green-text: #12151C;
+    --chip-amber-bg: #FFFFFF;
+    --chip-amber-text: #12151C;
+    --tone-success-bg: rgba(26,63,196,0.08);
+    --tone-success-border: rgba(26,63,196,0.28);
+    --tone-success-text: #1A3FC4;
+    --tone-warning-bg: rgba(233,168,14,0.12);
+    --tone-warning-border: #E9A80E;
+    --tone-warning-text: #5C4200;
+    --accent-blue-soft: rgba(26,63,196,0.08);
+    --accent-blue-border: rgba(26,63,196,0.28);
+    --accent-cyan-soft: rgba(26,63,196,0.08);
+    --accent-cyan-border: rgba(26,63,196,0.28);
+    --accent-green-soft: rgba(26,63,196,0.08);
+    --accent-green-border: rgba(26,63,196,0.28);
+    --accent-amber-soft: rgba(233,168,14,0.14);
+    --accent-amber-border: rgba(233,168,14,0.40);
+    --accent-fill: #1A3FC4;
+    --accent-verm: #EF4A26;
+    --accent-mari: #E9A80E;
     --font-heading: 'Space Grotesk', sans-serif;
     --font-body: 'Source Sans 3', sans-serif;
 }
 
 /* ── DARK THEME OVERRIDES ── */
 body.dark-theme {
-    --bg-deepest: #0b1220;
-    --bg-card: #0f172a;
-    --bg-elevated: #131d33;
-    --bg-hover: #1e293b;
-    --bg-sidebar: linear-gradient(180deg, #0f172a 0%, #0a0f1d 100%);
-    --border-subtle: rgba(148,163,184,0.18);
-    --border-hover: rgba(148,163,184,0.32);
-    --text-primary: #e2e8f0;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --accent-blue: #60a5fa;
-    --accent-cyan: #22d3ee;
-    --accent-green: #34d399;
-    --accent-amber: #fbbf24;
-    --accent-red: #f87171;
-    --gradient-blue: linear-gradient(135deg, #60a5fa, #22d3ee);
-    --gradient-green: linear-gradient(135deg, #34d399, #22d3ee);
-    --gradient-amber: linear-gradient(135deg, #fbbf24, #f87171);
-    --shadow-card: 0 6px 24px rgba(0,0,0,0.35), 0 2px 10px rgba(0,0,0,0.2);
-    --shadow-glow-blue: 0 0 24px rgba(96,165,250,0.25);
-    --divider-color: rgba(148,163,184,0.18);
-    --chip-blue-bg: rgba(96,165,250,0.12);
-    --chip-blue-text: #93c5fd;
-    --chip-cyan-bg: rgba(34,211,238,0.12);
-    --chip-cyan-text: #67e8f9;
-    --chip-green-bg: rgba(52,211,153,0.12);
-    --chip-green-text: #6ee7b7;
-    --chip-amber-bg: rgba(251,191,36,0.12);
-    --chip-amber-text: #fde68a;
-    --tone-success-bg: rgba(16,185,129,0.12);
-    --tone-success-border: rgba(16,185,129,0.28);
-    --tone-success-text: #34d399;
-    --tone-warning-bg: rgba(245,158,11,0.12);
-    --tone-warning-border: rgba(245,158,11,0.35);
-    --tone-warning-text: #fbbf24;
-    --accent-blue-soft: rgba(96,165,250,0.12);
-    --accent-blue-border: rgba(96,165,250,0.3);
-    --accent-cyan-soft: rgba(34,211,238,0.12);
-    --accent-cyan-border: rgba(34,211,238,0.3);
-    --accent-green-soft: rgba(52,211,153,0.12);
-    --accent-green-border: rgba(52,211,153,0.3);
-    --accent-amber-soft: rgba(251,191,36,0.12);
-    --accent-amber-border: rgba(251,191,36,0.3);
+    --bg-deepest: #0D1015;
+    --bg-card: #12151C;
+    --bg-elevated: #1B1F28;
+    --bg-hover: #262B36;
+    --bg-sidebar: #12151C;
+    --border-subtle: #2A303B;
+    --border-hover: #3C4450;
+    --text-primary: #F1F2F3;
+    --text-secondary: #C3C9D2;
+    --text-muted: #8E96A3;
+    --accent-blue: #8AA2FF;
+    --accent-cyan: #8AA2FF;
+    --accent-green: #8AA2FF;
+    --accent-amber: #F2BC3D;
+    --accent-red: #FF8266;
+    --shadow-card: none;
+    --divider-color: #2A303B;
+    --chip-blue-bg: #1B1F28;
+    --chip-blue-text: #F1F2F3;
+    --chip-cyan-bg: #1B1F28;
+    --chip-cyan-text: #F1F2F3;
+    --chip-green-bg: #1B1F28;
+    --chip-green-text: #F1F2F3;
+    --chip-amber-bg: #1B1F28;
+    --chip-amber-text: #F1F2F3;
+    --tone-success-bg: rgba(138,162,255,0.12);
+    --tone-success-border: rgba(138,162,255,0.30);
+    --tone-success-text: #8AA2FF;
+    --tone-warning-bg: rgba(233,168,14,0.12);
+    --tone-warning-border: rgba(233,168,14,0.40);
+    --tone-warning-text: #F2BC3D;
+    --accent-blue-soft: rgba(138,162,255,0.12);
+    --accent-blue-border: rgba(138,162,255,0.32);
+    --accent-cyan-soft: rgba(138,162,255,0.12);
+    --accent-cyan-border: rgba(138,162,255,0.32);
+    --accent-green-soft: rgba(138,162,255,0.12);
+    --accent-green-border: rgba(138,162,255,0.32);
+    --accent-amber-soft: rgba(233,168,14,0.14);
+    --accent-amber-border: rgba(233,168,14,0.40);
+    --accent-fill: #3558E0;
     color-scheme: dark;
 }
 
@@ -1129,19 +1113,7 @@ a { color: var(--accent-blue); }
 .stCaption { color: var(--text-muted) !important; }
 
 /* ── PAGE BACKGROUND ── */
-.stApp {
-    background:
-        radial-gradient(1200px circle at 12% -10%, rgba(37,99,235,0.12) 0%, transparent 55%),
-        radial-gradient(1000px circle at 88% 10%, rgba(8,145,178,0.10) 0%, transparent 50%),
-        linear-gradient(180deg, rgba(15,23,42,0.04), rgba(15,23,42,0.02)),
-        var(--bg-deepest) !important;
-}
-body.dark-theme .stApp {
-    background:
-        radial-gradient(900px circle at 12% -10%, rgba(96,165,250,0.16) 0%, transparent 55%),
-        radial-gradient(900px circle at 88% 10%, rgba(34,211,238,0.12) 0%, transparent 50%),
-        var(--bg-deepest) !important;
-}
+.stApp { background: var(--bg-deepest) !important; }
 .stApp > header {
     background: transparent !important;
     backdrop-filter: none !important;
@@ -1277,8 +1249,9 @@ body.dark-theme .stApp {
     color: var(--text-primary) !important;
     background: var(--bg-elevated);
 }
-.stTabs [aria-selected="true"] {
-    background: var(--accent-blue) !important;
+.stTabs [data-baseweb="tab"][aria-selected="true"],
+.stTabs [data-baseweb="tab"][aria-selected="true"]:hover {
+    background: var(--accent-fill) !important;
     color: white !important;
     font-weight: 600;
 }
@@ -1294,16 +1267,17 @@ body.dark-theme .stApp {
     margin-bottom: 20px;
 }
 .sidebar-logo {
-    font-size: 2rem;
-    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.75rem;
+    font-weight: 700;
     font-family: var(--font-heading);
-    background: var(--gradient-blue);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    letter-spacing: -0.03em;
+    color: var(--text-primary);
+    letter-spacing: -0.04em;
     line-height: 1.1;
 }
+.sidebar-logo img { width: 38px; height: 38px; }
 .sidebar-tagline {
     font-size: 0.78rem;
     color: var(--text-muted);
@@ -1321,12 +1295,7 @@ body.dark-theme .stApp {
     margin-bottom: 12px;
     font-family: var(--font-heading);
 }
-.brand-gradient {
-    background: var(--gradient-blue);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
+.brand-accent { color: var(--accent-blue); }
 .hero-subtitle {
     font-size: 1rem;
     color: var(--text-secondary);
@@ -1360,9 +1329,10 @@ body.dark-theme .stApp {
 
 /* ── MAIN HEADER ── */
 .main-header {
-    font-size: 1.6rem;
+    font-size: 1.6rem !important;
+    font-family: var(--font-heading) !important;
     font-weight: 700;
-    color: var(--accent-blue);
+    color: var(--text-primary);
     margin-bottom: 2px;
     letter-spacing: -0.02em;
     font-family: var(--font-heading);
@@ -1399,8 +1369,6 @@ body.dark-theme .stApp {
 }
 .pred-card:hover {
     border-color: var(--border-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-card);
 }
 .pred-card::before {
     content: '';
@@ -1409,9 +1377,9 @@ body.dark-theme .stApp {
     height: 3px;
     border-radius: var(--radius) var(--radius) 0 0;
 }
-.pred-card.high::before { background: var(--gradient-green); }
-.pred-card.moderate::before { background: var(--gradient-blue); }
-.pred-card.low::before { background: var(--gradient-amber); }
+.pred-card.high::before { background: var(--accent-fill); }
+.pred-card.moderate::before { background: var(--accent-mari); }
+.pred-card.low::before { background: var(--accent-verm); }
 .pred-card .sample-id {
     font-size: 0.72rem;
     color: var(--text-muted);
@@ -1440,9 +1408,9 @@ body.dark-theme .stApp {
     border-radius: 2px;
     transition: width 0.8s ease;
 }
-.pred-card.high .confidence-bar-fill { background: var(--gradient-green); }
-.pred-card.moderate .confidence-bar-fill { background: var(--gradient-blue); }
-.pred-card.low .confidence-bar-fill { background: var(--gradient-amber); }
+.pred-card.high .confidence-bar-fill { background: var(--accent-fill); }
+.pred-card.moderate .confidence-bar-fill { background: var(--accent-mari); }
+.pred-card.low .confidence-bar-fill { background: var(--accent-verm); }
 .pred-card .confidence-text {
     font-size: 0.82rem;
     font-weight: 600;
@@ -1451,8 +1419,8 @@ body.dark-theme .stApp {
     align-items: center;
 }
 .pred-card.high .confidence-text { color: var(--accent-green); }
-.pred-card.moderate .confidence-text { color: var(--accent-blue); }
-.pred-card.low .confidence-text { color: var(--accent-amber); }
+.pred-card.moderate .confidence-text { color: var(--accent-amber); }
+.pred-card.low .confidence-text { color: var(--accent-red); }
 
 /* ── CARD SHADOW DEPTH ── */
 .pred-card, .pipeline-step, .metric-highlight {
@@ -1498,9 +1466,11 @@ body.dark-theme .stApp {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-blue);
     flex-shrink: 0;
-    background: var(--bg-elevated);
+    background: var(--accent-blue-soft);
 }
 .pipeline-step .step-title {
     font-size: 0.88rem;
@@ -1522,7 +1492,7 @@ body.dark-theme .stApp {
 
 /* ── BEST MODEL BANNER ── */
 .best-model-banner {
-    background: linear-gradient(135deg, var(--tone-success-bg) 0%, var(--accent-cyan-soft) 100%);
+    background: var(--tone-success-bg);
     border: 1px solid var(--tone-success-border);
     border-radius: var(--radius);
     padding: 14px 20px;
@@ -1549,10 +1519,7 @@ body.dark-theme .stApp {
 .metric-highlight .metric-value {
     font-size: 1.8rem;
     font-weight: 800;
-    background: var(--gradient-blue);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--accent-blue);
     font-family: var(--font-heading);
 }
 .metric-highlight .metric-label {
@@ -1625,7 +1592,7 @@ body.dark-theme .stApp {
 
 /* ── DOWNLOAD BUTTONS ── */
 .stDownloadButton > button {
-    background: linear-gradient(135deg, var(--accent-blue-soft), var(--accent-cyan-soft)) !important;
+    background: var(--accent-blue-soft) !important;
     border: 1px solid var(--accent-blue-border) !important;
     color: var(--accent-blue) !important;
     border-radius: 8px !important;
@@ -1635,11 +1602,9 @@ body.dark-theme .stApp {
     transition: all 0.2s ease !important;
 }
 .stDownloadButton > button:hover {
-    background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(8,145,178,0.18)) !important;
+    background: var(--accent-blue-soft) !important;
     border-color: var(--accent-blue) !important;
     color: var(--accent-blue) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(37,99,235,0.15) !important;
 }
 
 /* ── EXPANDER (Streamlit native fallback) ── */
@@ -1708,9 +1673,14 @@ body.dark-theme .stApp {
 ::-webkit-scrollbar-track { background: var(--bg-deepest); }
 ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.6); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.9); }
-body.dark-theme ::-webkit-scrollbar-track { background: #0b1220; }
+body.dark-theme ::-webkit-scrollbar-track { background: #0D1015; }
 body.dark-theme ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.5); }
 body.dark-theme ::-webkit-scrollbar-thumb:hover { background: rgba(203,213,225,0.7); }
+
+/* Brand the native radio dot even before .streamlit/config.toml exists */
+label[data-baseweb="radio"]:has(input:checked) > div:first-of-type {
+    background-color: var(--accent-fill) !important;
+}
 
 /* ── HIDE STREAMLIT DEFAULT FOOTER ── */
 footer {visibility: hidden;}
@@ -1841,9 +1811,9 @@ body.dark-theme [data-baseweb="notification"] {
     color: var(--accent-blue) !important;
 }
 .stButton > button[kind="primary"] {
-    background: var(--accent-blue) !important;
+    background: var(--accent-fill) !important;
     color: #ffffff !important;
-    border-color: var(--accent-blue) !important;
+    border-color: var(--accent-fill) !important;
 }
 .stButton > button[kind="primary"]:hover {
     opacity: 0.9 !important;
@@ -1988,28 +1958,15 @@ def build_theme_overrides(theme_mode: str, theme_tokens: dict) -> str:
     theme class is out-of-sync in the page DOM.
     """
     light = theme_mode == "Light"
-    if light:
-        fu_bg = "#ffffff"
-        fu_border = "rgba(15,23,42,0.12)"
-        fu_text = "#0f172a"
-        fu_button_bg = "#f1f5f9"
-        df_header_bg = "#f1f5f9"
-        df_bg = "#ffffff"
-        df_text = "#0f172a"
-        radio_bg = "#ffffff"
-        radio_border = "rgba(15,23,42,0.12)"
-        radio_text = "#0f172a"
-    else:
-        fu_bg = "#0f172a"
-        fu_border = "rgba(148,163,184,0.18)"
-        fu_text = "#e2e8f0"
-        fu_button_bg = "#131d33"
-        df_header_bg = "#131d33"
-        df_bg = "#0f172a"
-        df_text = "#e2e8f0"
-        radio_bg = "#0f172a"
-        radio_border = "rgba(148,163,184,0.18)"
-        radio_text = "#e2e8f0"
+    card, line, ink, raised = (
+        ("#FFFFFF", "#D9DDE1", "#12151C", "#E9EBEE")
+        if light
+        else ("#12151C", "#2A303B", "#F1F2F3", "#1B1F28")
+    )
+    fu_bg = df_bg = radio_bg = card
+    fu_border = radio_border = line
+    fu_text = df_text = radio_text = ink
+    fu_button_bg = df_header_bg = raised
 
     css = f"""
 <style>
@@ -2019,6 +1976,7 @@ def build_theme_overrides(theme_mode: str, theme_tokens: dict) -> str:
     border: 1px dashed {fu_border} !important;
 }}
 [data-testid="stFileUploader"] * {{ color: {fu_text} !important; }}
+[data-testid="stFileUploaderDropzone"] {{ background: {fu_button_bg} !important; }}
 [data-testid="stFileUploader"] button {{
     background: {fu_button_bg} !important;
     border-color: {fu_border} !important;
@@ -2033,6 +1991,11 @@ def build_theme_overrides(theme_mode: str, theme_tokens: dict) -> str:
     border: 1px solid {radio_border} !important;
     color: {radio_text} !important;
 }}
+[data-testid="stFileUploaderDropzone"] button {{ background: {fu_bg} !important; }}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color: var(--text-muted) !important; opacity: 1 !important; }}
+label[data-baseweb="radio"]:not(:has(input:checked)) > div:first-of-type {{ background-color: var(--border-hover) !important; }}
+label[data-baseweb="radio"]:not(:has(input:checked)) > div:first-of-type > div {{ background-color: {radio_bg} !important; }}
+[data-testid="stTooltipIcon"] svg {{ stroke: var(--text-muted) !important; }}
 [data-testid="stToolbar"], [data-testid="stDecoration"] {{ background: transparent !important; box-shadow: none !important; }}
 header[data-testid="stHeader"] {{ background: transparent !important; box-shadow: none !important; }}
 </style>
@@ -2057,7 +2020,7 @@ def main():
 
     st.set_page_config(
         page_title="MLOmics — Cancer Subtype Classifier",
-        page_icon="🧬",
+        page_icon=LOGO_PNG,
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -2076,15 +2039,15 @@ def main():
 
     # --- Sidebar ---
     with st.sidebar:
+        with open(LOGO_SVG, "rb") as _logo_file:
+            _logo_b64 = base64.b64encode(_logo_file.read()).decode()
         st.markdown(
-            """
-<div class="sidebar-brand">
-    <div class="sidebar-logo">🧬 MLOmics</div>
-    <div class="sidebar-tagline">
-        Latent-Fusion Multi-Omics<br>Cancer Subtype Classifier
-    </div>
-</div>
-""",
+            '<div class="sidebar-brand">'
+            '<div class="sidebar-logo">'
+            f'<img src="data:image/svg+xml;base64,{_logo_b64}" alt="">MLOmics</div>'
+            '<div class="sidebar-tagline">'
+            "Latent-Fusion Multi-Omics<br>Cancer Subtype Classifier"
+            "</div></div>",
             unsafe_allow_html=True,
         )
 
@@ -2112,7 +2075,7 @@ def main():
             "Cancer Type",
             ["GS-BRCA", "GS-COAD"],
             help="GS-BRCA: Breast cancer, 5 molecular subtypes. "
-            "GS-COAD: Colon adenocarcinoma, 4 CMS subtypes.",
+            "GS-COAD: Colon adenocarcinoma, 4 molecular subtypes (CIN, MSI, GS, POLE).",
         )
         _sidebar_cfg = load_config_json(cancer_type)
         _sidebar_total = sum(_sidebar_cfg.get("modality_dims", {}).values()) or (
@@ -2142,14 +2105,15 @@ def main():
         st.markdown(
             '<details class="custom-details"><summary>{chev} About this project</summary>'
             '<div class="details-body">'
-            "<strong>MLOmics</strong> is a BSc CS Final Year Project that classifies "
-            "TCGA cancer subtypes using multi-omics data (mRNA, miRNA, Methylation, CNV).<br><br>"
+            "<strong>MLOmics</strong> is a research prototype that predicts TCGA cancer "
+            "subtypes from multi-omics data (mRNA, miRNA, methylation, CNV).<br><br>"
             "<strong>Models:</strong><br>"
             "- <strong>XGBoost</strong> — gradient-boosted trees on concatenated features<br>"
             "- <strong>Intermediate Fusion</strong> — per-modality neural encoders -> "
             "latent concatenation -> MLP classifier<br>"
             "- <strong>Pathway-Aware Fusion</strong> — replaces the mRNA encoder with KEGG "
-            "pathway-grouped attention (dual-path: mapped + unmapped genes); best on GS-COAD (F1=0.738)<br><br>"
+            "pathway-grouped attention (dual-path: mapped + unmapped genes); highest mean F1 of the four "
+            "main models on GS-COAD (0.738)<br><br>"
             "<strong>Selected:</strong> {cancer}<br><br>"
             '<a href="https://github.com/deaneeth/multi-omics-cancer-subtype-classifier" '
             'target="_blank">GitHub Repository</a>'
@@ -2160,19 +2124,19 @@ def main():
         if cancer_type == "GS-BRCA":
             _demo_flow = (
                 "Step 1 — Select <em>XGBoost</em>, upload sample_input_brca.csv. "
-                "Note high-confidence HER2-enriched prediction. SHAP shows ESR1 and UBE2T.<br><br>"
+                "Note the Luminal B prediction (about 76% confidence). SHAP shows UBE2T, PPP1R14C and ESR1.<br><br>"
                 "Step 2 — Switch to <em>Intermediate Fusion</em>. Compare predictions. "
                 "IG attribution shows miRNA features drive the deep model.<br><br>"
-                "Step 3 — Model Comparison tab: IntermediateFusion has best F1 (0.808) on BRCA. "
-                "Latent space clusters show learned representations. Cell cycle and p53 pathways validated."
+                "Step 3 — Model Comparison tab: IntermediateFusion has the highest mean F1 (0.808) on BRCA. "
+                "Latent space clusters show learned representations. Cell cycle and p53 pathways are enriched."
             )
         else:
             _demo_flow = (
                 "Step 1 — Select <em>XGBoost</em>, upload sample_input_coad.csv. "
-                "View CMS subtype prediction with confidence scores.<br><br>"
+                "View the CIN prediction with confidence scores.<br><br>"
                 "Step 2 — Switch to <em>Intermediate Fusion</em>. Compare predictions. "
                 "Note: COAD is a harder task with fewer samples (260 vs 671).<br><br>"
-                "Step 3 — Model Comparison tab: PathwayAwareFusion has best F1 (0.738) on COAD. "
+                "Step 3 — Model Comparison tab: PathwayAwareFusion has the highest mean F1 (0.738) on COAD. "
                 "Removing miRNA actually improves COAD performance (+0.133 F1)."
             )
         st.markdown(
@@ -2193,7 +2157,7 @@ def main():
             _findings_body = (
                 "<strong>BRCA Performance:</strong><br>"
                 "- RF: F1=0.602 | XGBoost: F1=0.794<br>"
-                "- <strong>IntermediateFusion: F1=0.808</strong> (best)<br>"
+                "- <strong>IntermediateFusion: F1=0.808</strong> (highest mean)<br>"
                 "- PathwayAwareFusion: F1=0.801<br><br>"
                 "<strong>Biological Validation:</strong><br>"
                 "- Cell cycle pathway (p=3.07e-5)<br>"
@@ -2207,15 +2171,15 @@ def main():
                 "<strong>COAD Performance:</strong><br>"
                 "- RF: F1=0.608 | XGBoost: F1=0.636<br>"
                 "- IntermediateFusion: F1=0.669<br>"
-                "- <strong>PathwayAwareFusion: F1=0.738</strong> (best)<br><br>"
+                "- <strong>PathwayAwareFusion: F1=0.738</strong> (highest mean)<br><br>"
                 "<strong>Key Insight — miRNA Artifact:</strong><br>"
                 "Removing miRNA <em>improves</em> COAD F1 by <strong>+0.133</strong>. "
-                "miRNA contributes noise due to small sample size (260 samples).<br><br>"
+                "With only 260 patients, the miRNA layer likely adds more noise than signal.<br><br>"
                 "<strong>Structural Limitation:</strong><br>"
-                "COAD Class 3 (CMS4) has only 4 samples in some folds — "
-                "per-class metrics may be unreliable for this subtype.<br><br>"
-                "<strong>Insight:</strong> Pathway priors (PathwayAwareFusion) help "
-                "most on COAD — structured biology compensates for limited data."
+                "POLE (class 3) has only 4 patients in the whole cohort, at most one per validation "
+                "fold, so metrics for this subtype are not reliable.<br><br>"
+                "<strong>Insight:</strong> The pathway model scores highest on COAD, but its margin "
+                "over IntermediateFusion is not statistically significant (p=0.31)."
             )
         st.markdown(
             '<details class="custom-details"><summary>{chev} Key Findings</summary>'
@@ -2230,7 +2194,7 @@ def main():
 
     # --- Main content ---
     st.markdown(
-        '<p class="main-header">🧬 MLOmics Cancer Subtype Classifier</p>',
+        '<p class="main-header">MLOmics Cancer Subtype Classifier</p>',
         unsafe_allow_html=True,
     )
     st.markdown(
@@ -2243,7 +2207,7 @@ def main():
     # Disclaimer
     st.markdown(
         '<div class="disclaimer-box">'
-        "⚠️ <strong>Academic research prototype.</strong> "
+        "<strong>Academic research prototype.</strong> "
         "Not for clinical use. Results are for educational and research purposes only. "
         "This tool should not be used for medical diagnosis or treatment decisions."
         "</div>",
@@ -2284,7 +2248,7 @@ def main():
 <div class="hero-block">
     <div class="hero-title">
         <span style="color: var(--text-primary);">Welcome to </span>
-        <span class="brand-gradient">MLOmics</span>
+        <span class="brand-accent">MLOmics</span>
     </div>
     <div class="hero-subtitle">
         Upload a multi-omics CSV file to classify cancer subtypes using machine learning.
@@ -2323,7 +2287,7 @@ def main():
                 sample_bytes = load_sample_csv_bytes(cancer_type)
                 if sample_bytes:
                     st.download_button(
-                        "📥 Download sample CSV",
+                        "Download sample CSV",
                         data=sample_bytes,
                         file_name=f"sample_input_{_suffix}.csv",
                         mime="text/csv",
@@ -2358,7 +2322,7 @@ def main():
                 # --- Predict ---
                 section_divider()
                 st.markdown(
-                    '<div class="section-title">🎯 Prediction Results</div>',
+                    '<div class="section-title">Prediction Results</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -2409,7 +2373,7 @@ def main():
                     }
                 )
                 st.download_button(
-                    "📥 Export predictions as CSV",
+                    "Export predictions as CSV",
                     data=export_df.to_csv(index=False),
                     file_name="mlomics_predictions.csv",
                     mime="text/csv",
@@ -2443,17 +2407,10 @@ def main():
                 )
                 st.markdown(
                     "{} shows which genomic features influenced "
-                    "this prediction. {} Features are ranked by "
-                    "absolute impact.".format(
-                        "The bar chart" if _is_fusion_model else "The waterfall plot",
-                        (
-                            "**Blue bars** push toward the predicted class; "
-                            "**grey bars** push away from it."
-                            if _is_fusion_model
-                            else
-                            "**Red bars** push toward the predicted class; "
-                            "**blue bars** push away from it."
-                        ),
+                    "this prediction. **Red bars** push toward the predicted "
+                    "class; **blue bars** push away from it. Features are ranked "
+                    "by absolute impact.".format(
+                        "The bar chart" if _is_fusion_model else "The waterfall plot"
                     )
                 )
 
@@ -2508,9 +2465,9 @@ def main():
                 else:
                     if model_choice == "Pathway-Aware Fusion (Deep + Bio Prior)":
                         st.info(
-                            "🧬 This model uses KEGG biological pathway priors to group mRNA genes before fusion. "
-                            "It achieves the best F1 score on GS-COAD (0.738) by leveraging "
-                            "pathway-based structural regularisation."
+                            "This model uses KEGG biological pathway priors to group mRNA genes before fusion. "
+                            "On GS-COAD it has the highest mean F1 of the four main models (0.738), "
+                            "though not significantly above Intermediate Fusion."
                         )
                     _mt = "pathway" if model_choice == "Pathway-Aware Fusion (Deep + Bio Prior)" else "intermediate"
                     fusion_attr = load_fusion_attributions(cancer_type, model_type=_mt)
@@ -2520,7 +2477,7 @@ def main():
                         attr_idx = fusion_attr["sample_ids"].index(selected_sid)
                         _live_top_feats = fusion_attr["top_features_per_sample"][attr_idx][:20]
                         _attr_source_note = (
-                            "Blue bars push toward predicted class; grey bars push away. "
+                            "Red bars push toward the predicted class; blue bars push away. "
                             "Attribution via Integrated Gradients (Captum)."
                         )
                     else:
@@ -2534,7 +2491,7 @@ def main():
                                 _ig_model, X_scaled, cfg, sample_to_explain
                             )
                         _attr_source_note = (
-                            "Blue bars push toward predicted class; grey bars push away. "
+                            "Red bars push toward the predicted class; blue bars push away. "
                             "Attribution via Integrated Gradients (Captum, computed live)."
                         )
 
@@ -2565,9 +2522,9 @@ def main():
                                 y=[f["feature_name"] for f in top_feats_rev],
                                 orientation="h",
                                 marker_color=[
-                                    theme_tokens["plotly_highlight"]
+                                    theme_tokens["toward"]
                                     if f["attribution"] > 0
-                                    else theme_tokens["plotly_muted"]
+                                    else theme_tokens["away"]
                                     for f in top_feats_rev
                                 ],
                                 text=[
@@ -2629,7 +2586,7 @@ def main():
                                         x=_top_attn["mean_attention_weight"].tolist(),
                                         y=_top_attn["pathway"].tolist(),
                                         orientation="h",
-                                        marker_color="#4CAF50",
+                                        marker_color=theme_tokens["plotly_highlight"],
                                         text=[
                                             f"{v:.5f}"
                                             for v in _top_attn["mean_attention_weight"]
@@ -2657,7 +2614,7 @@ def main():
 
                 # --- LLM Research Summary ---
                 section_divider()
-                st.subheader("🔬 Research Summary")
+                st.subheader("Research Summary")
                 st.caption("Plain-language interpretation of the above results")
 
                 selected_pred_class = int(preds[sample_to_explain])
@@ -2709,7 +2666,7 @@ def main():
                     if summary:
                         st.info(summary)
                         st.caption(
-                            "⚠️ Summary generated by AI (Llama 3 via Groq). "
+                            "Summary generated by AI (Llama 3 via Groq). "
                             "Always verify against primary results above. "
                             "Not for clinical use."
                         )
@@ -2719,7 +2676,7 @@ def main():
                         )
                 else:
                     st.caption(
-                        "ℹ️ Set the GROQ_API_KEY environment variable or add it to `.env` "
+                        "Set the GROQ_API_KEY environment variable or add it to `.env` "
                         "to enable AI summaries."
                     )
 
@@ -2770,7 +2727,6 @@ def main():
             best_row = _banner_df.loc[_banner_df["F1_mean"].idxmax()]
             st.markdown(
                 '<div class="best-model-banner">'
-                '<span class="trophy">🏆</span>'
                 '<span class="banner-text">Best model: {model} on '
                 "{cancer} — F1 = {f1:.3f} +/- {std:.3f}</span>"
                 "</div>".format(
@@ -2900,7 +2856,7 @@ def main():
                             array=_err.tolist() if _err is not None else [],
                             visible=_err is not None,
                         ),
-                        marker_color=CHART_COLORS[i % len(CHART_COLORS)],
+                        marker_color=theme_tokens["series"][i % 4],
                         text=[f"{v:.3f}" for v in _y],
                         textposition="outside",
                         textfont=dict(size=12),
@@ -2975,7 +2931,7 @@ def main():
                         name="Random",
                     )
                 )
-                _roc_colors = CHART_COLORS[:4]
+                _roc_colors = theme_tokens["series"][:4]
                 for _ci, (_rm, (_key, _suf)) in enumerate(_roc_models.items()):
                     _fold = _roc_best_folds.get(_rm)
                     if _fold is None:
@@ -3013,10 +2969,11 @@ def main():
                     title=f"ROC Curves — {_roc_cancer} (Best Fold per Model, Micro-Avg OVR)",
                     xaxis_title="False Positive Rate",
                     yaxis_title="True Positive Rate",
-                    height=460,
+                    height=500,
                     legend=dict(
-                        orientation="h", yanchor="top", y=-0.12, xanchor="center", x=0.5
+                        orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5
                     ),
+                    margin=dict(b=120),
                 )
                 apply_plotly_theme(fig_roc, theme_tokens)
                 st.plotly_chart(fig_roc, use_container_width=True)
@@ -3036,7 +2993,7 @@ def main():
                             ).round(4)
                             st.dataframe(_pivot, use_container_width=True)
                             st.caption(
-                                "NaN in GS-COAD fold 0 is expected: class 3 (CMS4) absent from that validation fold."
+                                "NaN in GS-COAD fold 0 is expected: class 3 (POLE) is absent from that validation fold."
                             )
                         except Exception:
                             st.dataframe(
@@ -3078,7 +3035,7 @@ def main():
                             fill="toself",
                             name=model_name,
                             opacity=0.6,
-                            line=dict(color=CHART_COLORS[i % len(CHART_COLORS)]),
+                            line=dict(color=theme_tokens["series"][i % 4]),
                         )
                     )
 
@@ -3207,7 +3164,10 @@ def main():
                     y="y",
                     color="Subtype",
                     title=f"{lat_method} — True Subtype",
-                    color_discrete_sequence=CHART_COLORS,
+                    color_discrete_map={
+                        name: theme_tokens["series"][slot]
+                        for name, slot in SUBTYPE_SLOTS.items()
+                    },
                 )
                 fig1.update_traces(marker=dict(size=7, opacity=0.8))
                 fig1.update_layout(
@@ -3243,8 +3203,8 @@ def main():
                     color="Result",
                     title=f"{lat_method} — Correct vs Misclassified ({n_ok}/{n_tot})",
                     color_discrete_map={
-                        "Correct": theme_tokens["plotly_green"],
-                        "Misclassified": theme_tokens["plotly_red"],
+                        "Correct": theme_tokens["plotly_highlight"],
+                        "Misclassified": theme_tokens["toward"],
                     },
                     hover_data=["True", "Predicted"],
                 )
@@ -3306,7 +3266,10 @@ def main():
                 )
                 st.image(tf, caption=label)
             st.caption(
-                "Mild train < val loss gap is expected and controlled by dropout + early stopping."
+                "Training loss approaches zero while validation loss levels off or rises, "
+                "a sign of overfitting. Early stopping (patience 10) keeps the checkpoint "
+                "with the lowest validation loss. The same fold is then scored, so "
+                "deep-model results are slightly optimistic."
             )
         else:
             st.info(f"Training curve plots not found for {tc_cancer}.")
@@ -3352,6 +3315,11 @@ def main():
         )
         if os.path.exists(cm_path):
             st.image(cm_path, caption=f"{cm_model} — {cm_cancer} (Best Fold)")
+            _cm_names = load_config_json(cm_cancer)["class_names"]
+            st.caption(
+                "Class key: "
+                + " · ".join(f"{k} = {v}" for k, v in sorted(_cm_names.items()))
+            )
         else:
             st.info(f"Confusion matrix not found for {cm_model} on {cm_cancer}.")
 
@@ -3416,10 +3384,10 @@ def main():
                     if info.get("found"):
                         pv = info.get("p_value")
                         found.append(
-                            f"  ✅ {pathway} (p={pv:.2e})" if pv else f"  ✅ {pathway}"
+                            f"- ✓ {pathway} (p={pv:.2e})" if pv else f"- ✓ {pathway}"
                         )
                     else:
-                        not_found.append(f"  — {pathway}")
+                        not_found.append(f"- — {pathway}")
                 if found:
                     st.markdown("\n".join(found))
                 else:
@@ -3568,8 +3536,8 @@ def main():
                 apply_plotly_theme(fig_mm, theme_tokens)
                 st.plotly_chart(fig_mm, use_container_width=True)
             st.caption(
-                "BRCA shows robustness up to 20% missingness. "
-                "COAD degrades earlier due to smaller sample size (260 samples)."
+                "BRCA F1 holds up to 20% missingness. COAD results vary more "
+                "between folds; its small size (260 samples) is a likely reason."
             )
 
     # =================================================================
@@ -3858,7 +3826,6 @@ def main():
         <div class="app-footer">
             <div class="footer-brand">MLOmics</div>
             <div class="footer-sub">
-                BSc Computer Science Final Year Project<br>
                 Latent-Fusion Multi-Omics Classifier for Cancer Subtype Prediction<br>
                 <a href="https://github.com/deaneeth/multi-omics-cancer-subtype-classifier"
                    target="_blank">GitHub Repository</a> ·

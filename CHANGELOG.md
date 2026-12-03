@@ -7,6 +7,28 @@ Tagged releases mark `dev → main` milestone merges.
 
 ## [Unreleased]
 
+### Changed
+- **New logo and colours.** Cobalt, vermilion and marigold on flat surfaces replace the previous blue/green
+  gradients, in the Streamlit app (light and dark), the logo (`assets/logo.svg`, `assets/logo.png`) and the README
+  badges. Chart series colours were checked for colour-vision separation, and each subtype keeps one colour. Emoji
+  icons were removed from the app and the README. See `assets/BRAND.md`.
+
+### Fixed
+- **App display:** the file uploader, captions and radio buttons no longer pick up dark styling in the light theme
+  on a dark-mode system before a theme is saved; the page title renders at its intended size; the ROC legend no longer
+  covers the axis title; the selected tab keeps white text on hover; confusion matrices have a class-number key; the training-curve note now says the deep models
+  overfit and that early stopping uses the fold that is scored (added to the known limitations).
+- **Subtype names were wrong.** The MLOmics label files contain integers only, and the names attached to them
+  did not match TCGA. Verified against the TCGA PanCancer Atlas `SUBTYPE` annotations on cBioPortal for all 931 samples:
+  - GS-BRCA: `0` Luminal A, `1` HER2-enriched, `2` Luminal B, `3` Normal-like, `4` Basal-like
+  - GS-COAD: `0` CIN, `1` MSI, `2` GS, `3` POLE (these are TCGA molecular subtypes, not CMS1-4)
+
+  Integer labels, trained models and metrics are unchanged. Names, test-data filenames, synthetic sample IDs,
+  patient scenarios, PCA plot legends and documentation were updated. Entries below this one use the old names.
+- **Claims corrected in the app and docs:** removed an unsourced IHC error rate; "best" statements for the pathway
+  model now note that its COAD margin is not statistically significant; the COAD real-patient test files are described
+  as unseen by XGBoost only; the sidebar demo script now matches what the BRCA sample file actually predicts.
+
 ### Added
 - **CI/CD:** GitHub Actions workflow (`.github/workflows/ci.yml`) with two jobs:
   - `test` — runs the full pytest suite (`tests/`) on every PR targeting `main` and on every push to `dev`, using CPU-only PyTorch to avoid GPU runner requirements.

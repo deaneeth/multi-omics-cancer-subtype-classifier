@@ -18,9 +18,9 @@ These 4 CSV files simulate what a hospital genomics lab would send after sequenc
 | Sample ID | PT-BRCA-LAB-2026-038F |
 | Age/Sex | 38 years old, Female |
 | Diagnosis | Invasive ductal carcinoma, left breast |
-| Clinical info | ER-, PR-, HER2- (Triple-Negative), Stage IIB, Ki-67 74%, BRCA1 mutation |
+| Clinical info | ER+, PR+, HER2-, Stage IIB, Ki-67 9% (low), no pathogenic BRCA1/2 variant |
 | Cancer type | GS-BRCA (Breast Cancer) |
-| Ground truth subtype | Basal-like (do not reveal before prediction) |
+| Ground truth subtype | Luminal A (do not reveal before prediction) |
 
 ---
 
@@ -63,8 +63,8 @@ The Data Converter automatically normalises these to the training format (dots, 
 **Script:** `scripts/create_lab_patient_files.py`
 
 **Method:**
-1. Loaded training data for the Basal-like class (class 0) from the best CV fold
-2. Computed per-feature mean and standard deviation for Basal-like patients
+1. Loaded training data for the Luminal A class (class 0) from the best CV fold
+2. Computed per-feature mean and standard deviation for Luminal A patients
 3. Sampled one patient: `value = Normal(class_mean, class_std)` per feature, clipped to [-4.5, 4.5]
 4. Split the 15,366-feature vector back into 4 modality-specific files
 5. Stripped modality prefixes (e.g. `mrna_ESR1` becomes just `ESR1`)
@@ -90,15 +90,15 @@ The Data Converter automatically normalises these to the training format (dots, 
 
 ## Expected Prediction Results
 
-All 3 models should predict **Basal-like** with high confidence (>95%) because:
-- The data was sampled from the Basal-like class distribution
+All 3 models should predict **Luminal A** with high confidence (>95%) because:
+- The data was sampled from the Luminal A class distribution
 - Feature values are already in the expected normalised space
 - Full 4-modality coverage provides maximum signal
 
 **Verified results:**
-- XGBoost: Basal-like, 99.8% confidence
-- Intermediate Fusion: Basal-like, 95.5% confidence
-- Pathway-Aware Fusion: Basal-like, 98.9% confidence
+- XGBoost: Luminal A, 99.8% confidence
+- Intermediate Fusion: Luminal A, 95.5% confidence
+- Pathway-Aware Fusion: Luminal A, 98.9% confidence
 
 ---
 
@@ -130,7 +130,7 @@ All 3 models should predict **Basal-like** with high confidence (>95%) because:
 ## Generation Seed & Reproducibility
 
 - Random seed: 13
-- Generated from: Best fold (fold 3) Basal-like training patients (n=283)
+- Generated from: Best fold (fold 3) Luminal A training patients (n=283)
 - Script is deterministic — re-running produces identical files
 
 ---

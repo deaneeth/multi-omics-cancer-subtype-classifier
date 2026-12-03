@@ -6,8 +6,8 @@ per-subtype distributions in z-scored space (same methodology as
 create_synthetic_patients.py).
 
 Patient profiles:
-  BRCA  — Sarah Mitchell, 47 F, Luminal A breast cancer
-  COAD  — Robert Okonkwo, 62 M, CMS2 Canonical colon cancer
+  BRCA  — Sarah Mitchell, 47 F, Luminal B breast cancer
+  COAD  — Robert Okonkwo, 62 M, MSI colon cancer
 
 These are NOT real patients.  All omics values are statistically derived
 from real TCGA training distributions.
@@ -41,7 +41,7 @@ set_seeds(7)   # fixed seed so the profiles are reproducible
 
 PATIENTS = {
     "GS-BRCA": {
-        "target_class": 2,           # Luminal A  (class index in config)
+        "target_class": 2,           # Luminal B  (class index in config)
         "patient_id":   "PT-2026-BRCA-0047",
         "name":         "Sarah Mitchell",
         "age":          47,
@@ -58,17 +58,17 @@ PATIENTS = {
         "filename": "demo_patient_sarah_mitchell_BRCA.csv",
     },
     "GS-COAD": {
-        "target_class": 1,           # CMS2 Canonical  (class index in config)
+        "target_class": 1,           # MSI  (class index in config)
         "patient_id":   "PT-2026-COAD-0062",
         "name":         "Robert Okonkwo",
         "age":          62,
         "sex":          "Male",
         "clinical_notes": (
             "62-year-old retired civil engineer. Presented with a 6-week history of "
-            "intermittent rectal bleeding, altered bowel habits (alternating constipation "
+            "fatigue, iron-deficiency anaemia, altered bowel habits (alternating constipation "
             "and diarrhoea), and unintentional 4 kg weight loss over 3 months. "
-            "Colonoscopy revealed a 3.2 cm semi-circumferential lesion at the "
-            "recto-sigmoid junction; biopsy confirmed moderately differentiated "
+            "Colonoscopy revealed a 3.2 cm semi-circumferential lesion in the "
+            "ascending colon; biopsy confirmed moderately differentiated "
             "adenocarcinoma. CT staging: T3 N1 M0 (Stage IIIB). No family history of "
             "colorectal cancer. Referred for multi-omics profiling to characterise "
             "molecular subtype and optimise adjuvant therapy planning."
@@ -200,14 +200,14 @@ def main():
         print(f"  {p}")
     print()
     print("Patient 1 — Sarah Mitchell (BRCA)")
-    print("  Expected subtype: Luminal A")
-    print("  Clinical context: ER+/PR+ low-proliferation breast cancer")
-    print("  Recommended: Hormone therapy (tamoxifen/aromatase inhibitor)")
+    print("  Expected subtype: Luminal B")
+    print("  Clinical context: ER+, higher-proliferation breast cancer")
+    print("  Typical approach: hormone therapy, often with chemotherapy")
     print()
     print("Patient 2 — Robert Okonkwo (COAD)")
-    print("  Expected subtype: CMS2 Canonical")
-    print("  Clinical context: Chromosomally unstable, WNT/MYC activated colon cancer")
-    print("  Recommended: FOLFOX/CAPOX ± bevacizumab; high adjuvant chemo benefit")
+    print("  Expected subtype: MSI")
+    print("  Clinical context: mismatch-repair-deficient colon cancer")
+    print("  Typical approach: stage-guided therapy; checkpoint inhibitors relevant in MSI-H disease")
     print(f"{'='*65}")
 
 

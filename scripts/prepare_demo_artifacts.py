@@ -33,20 +33,23 @@ from src.preprocessing import (
 from src.utils import load_config, set_seeds
 
 
-# Cancer-specific class label maps — update if label encoding changes
+# Cancer-specific class label maps.
+# The MLOmics source files ship integer labels only. These names were verified by
+# matching all 931 sample IDs against the SUBTYPE annotation of the TCGA PanCancer
+# Atlas studies on cBioPortal (brca_ / coadread_tcga_pan_can_atlas_2018).
 CLASS_NAMES = {
     "GS-BRCA": {
-        0: "Basal-like",
+        0: "Luminal A",
         1: "HER2-enriched",
-        2: "Luminal A",
-        3: "Luminal B",
-        4: "Normal-like",
+        2: "Luminal B",
+        3: "Normal-like",
+        4: "Basal-like",
     },
     "GS-COAD": {
-        0: "CMS1 (MSI/Immune)",
-        1: "CMS2 (Canonical)",
-        2: "CMS3 (Metabolic)",
-        3: "CMS4 (Mesenchymal)",
+        0: "CIN",
+        1: "MSI",
+        2: "GS",
+        3: "POLE",
     },
 }
 
