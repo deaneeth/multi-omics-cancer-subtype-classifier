@@ -9,11 +9,11 @@
     4
   ],
   "class_names": {
-    "0": "Basal-like",
+    "0": "Luminal A",
     "1": "HER2-enriched",
-    "2": "Luminal A",
-    "3": "Luminal B",
-    "4": "Normal-like"
+    "2": "Luminal B",
+    "3": "Normal-like",
+    "4": "Basal-like"
   },
   "feature_names": [
     "mrna_C1orf210",

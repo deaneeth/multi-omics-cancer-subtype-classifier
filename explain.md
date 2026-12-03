@@ -32,8 +32,8 @@ Molecular subtype determines treatment, not just the cancer type. Two breast can
 │ Patient C │ Basal-like │ Hormone therapy (won't work, ER-) │ Carboplatin + PARP inhibitors │
 └───────────┴────────────────────────────┴───────────────────────────────────────────────┴────────────────────────────────┘
 
-Standard clinical subtyping uses immunohistochemistry (IHC — testing ER/PR/HER2 protein markers), which misclassifies roughly 10–15% of patients. Multi-omics
-profiling captures the full molecular picture and is more accurate. This tool automates that classification.
+Standard clinical subtyping uses immunohistochemistry (IHC, testing ER/PR/HER2 protein markers), which estimates the subtype from a few markers. Multi-omics
+profiling reads far more of the molecular picture. This tool explores automating that classification; it has not been compared against IHC.
 
 ---
 
@@ -53,5 +53,5 @@ score.
 What this project actually is (for your BSc presentation)
 
 It is a clinical decision support research tool. Not a consumer app. The audience is oncologists and computational biologists. The research question it answers is:
-"Can machine learning on multi-omics data match or outperform standard IHC-based subtyping, and which molecular signals drive each subtype?" — and your results
-(F1=0.808 for BRCA, pathway enrichment matching known biology) say yes.
+"Can machine learning on multi-omics data recover TCGA molecular subtypes, and which molecular signals drive each one?" Cross-validated macro F1 of 0.808 on BRCA
+suggests it largely can. No head-to-head comparison with IHC was run.

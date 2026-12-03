@@ -50,15 +50,15 @@ from src.utils import load_config, set_seeds
 SUBTYPE_INFO = {
     "GS-BRCA": {
         0: {
-            "name": "Basal-like",
-            "code": "BL",
+            "name": "Luminal A",
+            "code": "LumA",
             "description": (
-                "Triple-negative (ER-/PR-/HER2-) breast cancer. High proliferation, "
-                "genomic instability, BRCA1 mutations common. Responds to platinum-based "
-                "chemotherapy and PARP inhibitors. ~15-20% of all breast cancers."
+                "ER+/PR+, HER2- with low proliferation (Ki-67 < 14%). Most common subtype "
+                "(40-50% of breast cancers) and best prognosis. Driven by estrogen receptor "
+                "signaling. Excellent response to hormone therapy."
             ),
-            "key_biology": "BRCA1 pathway, DNA repair deficiency, high Ki-67",
-            "treatment": "Chemotherapy (carboplatin/cyclophosphamide), PARP inhibitors",
+            "key_biology": "ESR1/PGR expression, CDH1 mutations, GATA3 activation",
+            "treatment": "Tamoxifen or aromatase inhibitors (anastrozole/letrozole), CDK4/6 inhibitors",
         },
         1: {
             "name": "HER2-enriched",
@@ -72,17 +72,6 @@ SUBTYPE_INFO = {
             "treatment": "Trastuzumab, pertuzumab, T-DM1 (ado-trastuzumab emtansine)",
         },
         2: {
-            "name": "Luminal A",
-            "code": "LumA",
-            "description": (
-                "ER+/PR+, HER2- with low proliferation (Ki-67 < 14%). Most common subtype "
-                "(40-50% of breast cancers) and best prognosis. Driven by estrogen receptor "
-                "signaling. Excellent response to hormone therapy."
-            ),
-            "key_biology": "ESR1/PGR expression, CDH1 mutations, GATA3 activation",
-            "treatment": "Tamoxifen or aromatase inhibitors (anastrozole/letrozole), CDK4/6 inhibitors",
-        },
-        3: {
             "name": "Luminal B",
             "code": "LumB",
             "description": (
@@ -93,7 +82,7 @@ SUBTYPE_INFO = {
             "key_biology": "ESR1+ but high CDK4/6 activity, frequent PIK3CA/TP53 mutations",
             "treatment": "Hormone therapy + chemotherapy, CDK4/6 inhibitors (palbociclib)",
         },
-        4: {
+        3: {
             "name": "Normal-like",
             "code": "NL",
             "description": (
@@ -104,51 +93,60 @@ SUBTYPE_INFO = {
             "key_biology": "Adipocyte gene signature, low tumor cellularity, ER+ variable",
             "treatment": "Typically treated as Luminal A; hormone therapy if ER+",
         },
+        4: {
+            "name": "Basal-like",
+            "code": "BL",
+            "description": (
+                "Triple-negative (ER-/PR-/HER2-) breast cancer. High proliferation, "
+                "genomic instability, BRCA1 mutations common. Responds to platinum-based "
+                "chemotherapy and PARP inhibitors. ~15-20% of all breast cancers."
+            ),
+            "key_biology": "BRCA1 pathway, DNA repair deficiency, high Ki-67",
+            "treatment": "Chemotherapy (carboplatin/cyclophosphamide), PARP inhibitors",
+        },
     },
     "GS-COAD": {
         0: {
-            "name": "CMS1 (MSI/Immune)",
-            "code": "CMS1",
+            "name": "CIN",
+            "code": "CIN",
             "description": (
-                "Consensus Molecular Subtype 1: microsatellite-unstable (MSI-H), hypermutated "
-                "(>12 mutations/Mb), strong immune cell infiltration. Best prognosis among CMS "
-                "subtypes. BRAF V600E mutations frequent (~50%). ~14% of colon cancers."
+                "Chromosomal instability: widespread somatic copy-number gains and losses, usually "
+                "with APC and TP53 mutations. The largest group in this cohort (174 of 260 "
+                "patients)."
             ),
-            "key_biology": "MLH1 silencing (MSI), BRAF V600E, immune hot tumor microenvironment",
-            "treatment": "Immune checkpoint inhibitors (pembrolizumab) — FDA approved for MSI-H",
+            "key_biology": "APC and TP53 mutations, WNT activation, aneuploidy",
+            "treatment": "Stage-guided surgery and FOLFOX/CAPOX; anti-EGFR agents only if RAS/BRAF wild-type (metastatic)",
         },
         1: {
-            "name": "CMS2 (Canonical)",
-            "code": "CMS2",
+            "name": "MSI",
+            "code": "MSI",
             "description": (
-                "Most common CMS subtype (~37%). Chromosomal instability (CIN), WNT/MYC "
-                "pathway activation, APC truncating mutations (>90%). Standard chemotherapy "
-                "backbone. Anti-EGFR therapy effective if RAS/RAF wild-type."
+                "Microsatellite instability: defective DNA mismatch repair, often through MLH1 "
+                "silencing, giving a high mutation burden and strong immune infiltration (48 of 260 "
+                "patients)."
             ),
-            "key_biology": "APC truncation, WNT activation, chromosomal aneuploidy",
-            "treatment": "FOLFOX/FOLFIRI + bevacizumab; anti-EGFR (cetuximab) if RAS WT",
+            "key_biology": "Mismatch repair deficiency, MLH1 silencing, BRAF V600E enrichment",
+            "treatment": "Immune checkpoint inhibitors (pembrolizumab is approved for MSI-H/dMMR metastatic disease)",
         },
         2: {
-            "name": "CMS3 (Metabolic)",
-            "code": "CMS3",
+            "name": "GS",
+            "code": "GS",
             "description": (
-                "Metabolic dysregulation, mixed microsatellite status, KRAS mutations (~68%). "
-                "Intermediate prognosis. Anti-EGFR therapy typically ineffective due to KRAS. "
-                "~13% of colon cancers. Overlaps genomically with CMS1 and CMS2."
+                "Genomically stable: few copy-number changes and no hypermutation, so it is defined "
+                "largely by lacking the CIN, MSI and POLE hallmarks (34 of 260 patients)."
             ),
-            "key_biology": "KRAS activating mutations, IGF/PI3K pathway, lipid biosynthesis",
-            "treatment": "FOLFOX/FOLFIRI + bevacizumab; KRAS inhibitors (sotorasib) for G12C",
+            "key_biology": "Low copy-number burden, non-hypermutated genome",
+            "treatment": "Standard stage- and RAS/BRAF-guided therapy; no subtype-specific therapy",
         },
         3: {
-            "name": "CMS4 (Mesenchymal)",
-            "code": "CMS4",
+            "name": "POLE",
+            "code": "POLE",
             "description": (
-                "Worst prognosis CMS subtype (~23%). Epithelial-to-mesenchymal transition (EMT), "
-                "TGF-β pathway activation, high stromal infiltration, metastasis-prone. "
-                "High relapse rate. Limited targeted therapy options currently."
+                "POLE-mutant: mutations in the proofreading domain of DNA polymerase epsilon produce "
+                "an ultramutated genome. Very rare here (4 of 260 patients)."
             ),
-            "key_biology": "TGF-β signaling, VEGF pathway, mesenchymal gene programme (ZEB1/SNAI1)",
-            "treatment": "FOLFOX/FOLFIRI + bevacizumab; TGF-β inhibitors (investigational)",
+            "key_biology": "POLE exonuclease-domain mutation, ultramutated genome",
+            "treatment": "Standard stage-guided therapy; immunotherapy may be considered for high mutation burden",
         },
     },
 }
@@ -404,7 +402,7 @@ SYNTHETIC patients (synthetic_*.csv):
   - Generated by sampling each of ~15,000 features from
     N(class_mean, class_std) of real TCGA training data
   - 1 row = 1 synthetic patient, {args.n_per_subtype} per subtype
-  - Sample IDs: SYN.BRCA.BL.001, SYN.BRCA.HER2.001, etc.
+  - Sample IDs: SYN.BRCA.LumA.001, SYN.COAD.CIN.001, etc.
   - These have correct subtype-level signal so the model
     SHOULD predict the right subtype with good confidence
 
@@ -415,11 +413,11 @@ REAL TCGA patients (test_*_batch.csv, test_*_single_*.csv):
     attribution graphs available in the Fusion model view
 
 WHAT TO EXPECT:
-  - High-confidence subtypes (Basal-like, HER2, CMS1, CMS2):
+  - High-confidence subtypes (Luminal A, HER2, CIN, MSI):
     >90% predicted correctly
-  - Harder subtypes (Luminal B, CMS3): 60-75% accuracy
+  - Harder subtypes (Normal-like, GS): 60-75% accuracy
     (these overlap genomically with other subtypes)
-  - CMS4 Mesenchymal: only 4 training samples total --
+  - POLE: only 4 patients in the whole cohort --
     model has very limited data to learn this subtype
 
 MODALITY BREAKDOWN (feature prefix in column names):

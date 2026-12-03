@@ -20,8 +20,10 @@
 
 | Cohort | Samples | Subtypes | Subtype labels |
 |---|---|---|---|
-| GS-BRCA (Breast) | ~671 | 5 | Basal-like (0), HER2-enriched (1), Luminal A (2), Luminal B (3), Normal-like (4) |
-| GS-COAD (Colon) | ~260 | 4 | CMS1 (0), CMS2 (1), CMS3 (2), CMS4 (3) |
+| GS-BRCA (Breast) | ~671 | 5 | Luminal A (0), HER2-enriched (1), Luminal B (2), Normal-like (3), Basal-like (4) |
+| GS-COAD (Colon) | ~260 | 4 | CIN (0), MSI (1), GS (2), POLE (3) |
+
+The source files contain integer labels only. The names above were verified against the TCGA PanCancer Atlas `SUBTYPE` annotations on cBioPortal for all 931 samples.
 
 ---
 
@@ -54,12 +56,13 @@ This is verified by `scripts/verify_label_alignment.py` and guarded by checksums
 
 | Issue | Detail |
 |---|---|
-| Class imbalance | BRCA is heavily Luminal A (Basal-like and Normal-like are minority classes). Models use inverse-frequency class weights to partially compensate. |
+| Class imbalance | BRCA is mostly Luminal A (353 of 671); HER2-enriched (42) and Normal-like (31) are small. COAD is mostly CIN (174 of 260); POLE has only 4 patients. Models use inverse-frequency class weights to partially compensate. |
 | TCGA batch effects | TCGA data contains known plate/batch effects. No explicit batch correction is applied; z-score normalisation per modality partially mitigates this. |
 | Positional label alignment | Label CSVs lack sample IDs. Alignment relies on consistent column ordering between mRNA and label files as produced by the MLOmics benchmark pipeline. |
 | KEGG pathway coverage | Only 35.18% (BRCA) / 37.48% (COAD) of mRNA features map to a KEGG pathway; 62–65% of mRNA features are treated as "unmapped" by the PathwayAwareFusion encoder. |
 | No independent test set | All reported metrics come from 5-fold CV. Performance on independent cohorts (GTEx, METABRIC) has not been evaluated. |
 | Feature selection leakage risk | Top-N feature selection was performed on the full dataset by the upstream MLOmics benchmark, not fold-specifically. This constitutes a mild form of data leakage (acknowledged limitation). |
+| Early stopping on the scoring fold | Deep models keep the checkpoint with the lowest validation loss on the same fold used for reported metrics, so their scores are likely optimistic. |
 
 ---
 

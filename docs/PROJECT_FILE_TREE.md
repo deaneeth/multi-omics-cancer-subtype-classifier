@@ -27,6 +27,16 @@
 
 ---
 
+## `assets/` — Brand
+
+| File | Purpose |
+|---|---|
+| `logo.svg` | Logo source (vector) |
+| `logo.png` | Logo at 1024 px, used by the README and as the app favicon |
+| `BRAND.md` | Colours, chart series order and logo notes |
+
+---
+
 ## `src/` — Core Library (7 modules, ~2,235 lines)
 
 | File | Lines | Purpose |
@@ -63,8 +73,8 @@
 | `scripts/create_toy_dataset.py` | 99 | Generates stratified 50-sample BRCA subset from full data, saves to `data/toy/` in original features×samples CSV format |
 | `scripts/create_test_datasets.py` | 344 | CLI: `--cancer`. Extracts real TCGA val-set patients from best CV fold, preprocesses with saved train-fitted artifacts, writes upload-ready CSVs to `app/test_datasets/test/`. Creates batch files (20 BRCA, 12 COAD), single-patient files per subtype, and metadata CSVs |
 | `scripts/create_synthetic_patients.py` | 435 | CLI: `--cancer`, `--n-per-subtype`. Generates synthetic patient profiles by sampling each of ~15,000 features from `N(class_mean, class_std)` per subtype, clipped to [-4.5, 4.5]. Outputs to `app/test_datasets/synthetic/` |
-| `scripts/create_demo_patients.py` | 215 | Generates single-patient prediction-ready CSVs with clinical backstories: Sarah Mitchell (Luminal A BRCA) and Robert Okonkwo (CMS2 COAD). Outputs to `app/test_datasets/demo/` |
-| `scripts/create_lab_patient_files.py` | 292 | Generates 4 per-modality lab-export-format CSVs for Amara Nwosu (synthetic Basal-like BRCA patient). Used to test the Data Converter tab end-to-end. Outputs to `app/test_datasets/demo/convertion/` |
+| `scripts/create_demo_patients.py` | 215 | Generates single-patient prediction-ready CSVs with clinical backstories: Sarah Mitchell (Luminal B BRCA) and Robert Okonkwo (MSI COAD). Outputs to `app/test_datasets/demo/` |
+| `scripts/create_lab_patient_files.py` | 292 | Generates 4 per-modality lab-export-format CSVs for Amara Nwosu (synthetic Luminal A BRCA patient). Used to test the Data Converter tab end-to-end. Outputs to `app/test_datasets/demo/convertion/` |
 | `scripts/prepare_real_patient_upload.py` | 294 | Standalone CLI converter: accepts 4 per-modality CSVs → produces single upload-ready CSV. Alternative to the Streamlit Data Converter tab for batch/scripted use |
 | `scripts/generate_roc_curves.py` | 143 | Generates per-fold macro-averaged One-vs-Rest ROC curves for GS-BRCA (5-class). Creates 6-panel figure: 5 per-fold ROC curves with per-fold AUC in legends + 1 summary panel with mean AUC±std. Interpolates per-class ROC curves to common FPR grid and averages across classes. Loads predictions from `results/metrics/*_brca_fold*_predictions.npz`, AUC data from `auc_summary.csv`. Outputs `results/plots/roc_brca_models_per_fold.png` at 300 DPI |
 | `scripts/generate_roc_curves_coad.py` | 143 | Same as `generate_roc_curves.py` but for GS-COAD (4-class problem). Loads COAD fold predictions, generates `results/plots/roc_coad_models_per_fold.png`. Key finding: fusion models outperform tree models on COAD (data scarcity advantage) vs BRCA (tree dominance) |
@@ -220,16 +230,16 @@
 |---|---|
 | `app/test_datasets/test/Readme.md` | Documentation: file descriptions, format, usage notes |
 | `app/test_datasets/test/test_brca_batch.csv` | 20 real TCGA BRCA val-set patients, 4 per subtype, sample_id column first |
-| `app/test_datasets/test/test_brca_single_Basal-like.csv` | Single highest-confidence Basal-like patient |
-| `app/test_datasets/test/test_brca_single_HER2-enriched.csv` | Single highest-confidence HER2-enriched patient |
 | `app/test_datasets/test/test_brca_single_Luminal_A.csv` | Single highest-confidence Luminal A patient |
+| `app/test_datasets/test/test_brca_single_HER2-enriched.csv` | Single highest-confidence HER2-enriched patient |
 | `app/test_datasets/test/test_brca_single_Luminal_B.csv` | Single highest-confidence Luminal B patient |
 | `app/test_datasets/test/test_brca_single_Normal-like.csv` | Single highest-confidence Normal-like patient |
+| `app/test_datasets/test/test_brca_single_Basal-like.csv` | Single highest-confidence Basal-like patient |
 | `app/test_datasets/test/test_brca_metadata.csv` | Reference: true labels, XGBoost predictions, confidence scores, clinical descriptions (do not upload to demo) |
 | `app/test_datasets/test/test_coad_batch.csv` | 12 real TCGA COAD val-set patients |
-| `app/test_datasets/test/test_coad_single_CMS1_MSI-Immune.csv` | Single highest-confidence CMS1 patient |
-| `app/test_datasets/test/test_coad_single_CMS2_Canonical.csv` | Single highest-confidence CMS2 patient |
-| `app/test_datasets/test/test_coad_single_CMS3_Metabolic.csv` | Single highest-confidence CMS3 patient |
+| `app/test_datasets/test/test_coad_single_CIN.csv` | Single highest-confidence CIN patient |
+| `app/test_datasets/test/test_coad_single_MSI.csv` | Single highest-confidence MSI patient |
+| `app/test_datasets/test/test_coad_single_GS.csv` | Single highest-confidence GS patient |
 | `app/test_datasets/test/test_coad_metadata.csv` | Reference: true labels + predictions for COAD |
 
 **Synthetic patients (`synthetic/` — 14 files):**
@@ -238,31 +248,31 @@
 |---|---|
 | `app/test_datasets/synthetic/Readme.md` | Documentation: generation method, file descriptions, why synthetic patients are valuable |
 | `app/test_datasets/synthetic/synthetic_brca_all.csv` | 50 synthetic BRCA patients (10 per subtype), features sampled from N(class_mean, class_std) |
-| `app/test_datasets/synthetic/synthetic_brca_Basal-like.csv` | 10 synthetic Basal-like patients |
-| `app/test_datasets/synthetic/synthetic_brca_HER2-enriched.csv` | 10 synthetic HER2-enriched patients |
 | `app/test_datasets/synthetic/synthetic_brca_Luminal_A.csv` | 10 synthetic Luminal A patients |
+| `app/test_datasets/synthetic/synthetic_brca_HER2-enriched.csv` | 10 synthetic HER2-enriched patients |
 | `app/test_datasets/synthetic/synthetic_brca_Luminal_B.csv` | 10 synthetic Luminal B patients |
 | `app/test_datasets/synthetic/synthetic_brca_Normal-like.csv` | 10 synthetic Normal-like patients |
+| `app/test_datasets/synthetic/synthetic_brca_Basal-like.csv` | 10 synthetic Basal-like patients |
 | `app/test_datasets/synthetic/synthetic_brca_metadata.csv` | Reference: per-row labels, clinical descriptions, modality info |
 | `app/test_datasets/synthetic/synthetic_coad_all.csv` | 40 synthetic COAD patients (10 per subtype) |
-| `app/test_datasets/synthetic/synthetic_coad_CMS1_MSI-Immune.csv` | 10 synthetic CMS1 patients |
-| `app/test_datasets/synthetic/synthetic_coad_CMS2_Canonical.csv` | 10 synthetic CMS2 patients |
-| `app/test_datasets/synthetic/synthetic_coad_CMS3_Metabolic.csv` | 10 synthetic CMS3 patients |
-| `app/test_datasets/synthetic/synthetic_coad_CMS4_Mesenchymal.csv` | 10 synthetic CMS4 patients |
+| `app/test_datasets/synthetic/synthetic_coad_CIN.csv` | 10 synthetic CIN patients |
+| `app/test_datasets/synthetic/synthetic_coad_MSI.csv` | 10 synthetic MSI patients |
+| `app/test_datasets/synthetic/synthetic_coad_GS.csv` | 10 synthetic GS patients |
+| `app/test_datasets/synthetic/synthetic_coad_POLE.csv` | 10 synthetic POLE patients |
 | `app/test_datasets/synthetic/synthetic_coad_metadata.csv` | Reference: per-row labels + descriptions for COAD |
 
 **Demo patients (`demo/` — 8 files):**
 
 | File | Description |
 |---|---|
-| `app/test_datasets/demo/demo_patient_sarah_mitchell_BRCA.csv` | Single prediction-ready Luminal A BRCA patient (Sarah Mitchell). 1 row × 15,367 cols. Generated by `create_demo_patients.py` |
-| `app/test_datasets/demo/demo_patient_robert_okonkwo_COAD.csv` | Single prediction-ready CMS2 (Canonical) COAD patient (Robert Okonkwo). 1 row × 15,201 cols |
+| `app/test_datasets/demo/demo_patient_sarah_mitchell_BRCA.csv` | Single prediction-ready Luminal B BRCA patient (Sarah Mitchell). 1 row × 15,367 cols. Generated by `create_demo_patients.py` |
+| `app/test_datasets/demo/demo_patient_robert_okonkwo_COAD.csv` | Single prediction-ready MSI COAD patient (Robert Okonkwo). 1 row × 15,201 cols |
 | `app/test_datasets/demo/DATA_CARD_demo_patients.md` | Data card documenting Sarah/Robert generation methodology, expected predictions, and self-consistency caveat |
 | `app/test_datasets/demo/convertion/amara_nwosu_mrna.csv` | 5,000 mRNA features in lab export format (features as rows, hsa values as-is). Used to test Data Converter tab |
 | `app/test_datasets/demo/convertion/amara_nwosu_mirna.csv` | 200 miRNA features in miRBase dash format (hsa-miR-21). Auto-converted by patient_converter |
 | `app/test_datasets/demo/convertion/amara_nwosu_methylation.csv` | 5,000 DNA methylation features in lab format |
 | `app/test_datasets/demo/convertion/amara_nwosu_cnv.csv` | 5,000 CNV features in lab format |
-| `app/test_datasets/demo/convertion/DATA_CARD.md` | Data card documenting Amara Nwosu generation and expected converter behaviour (Basal-like, >95% confidence) |
+| `app/test_datasets/demo/convertion/DATA_CARD.md` | Data card documenting Amara Nwosu generation and expected converter behaviour (Luminal A, >95% confidence) |
 
 ---
 
@@ -362,7 +372,7 @@ Same checkpoint format as IntermediateFusion, with additional PathwayAttentionEn
 |---|---|
 | `results/metrics/model_comparison.csv` | 8 rows — XGBoost/RF/IntermediateFusion/PathwayAwareFusion × BRCA/COAD. Columns: F1/Precision/Recall/NMI/ARI mean±std + auc_mean/auc_std |
 | `results/metrics/baseline_comparison.csv` | XGBoost vs RF comparison (earlier version of model_comparison) |
-| `results/metrics/auc_scores.csv` | 40 rows — per-fold macro OVR AUC for all 4 models × 2 cancers × 5 folds. COAD fold 0 = NaN (CMS4 absent) |
+| `results/metrics/auc_scores.csv` | 40 rows — per-fold macro OVR AUC for all 4 models × 2 cancers × 5 folds. COAD fold 0 = NaN (POLE absent) |
 | `results/metrics/auc_summary.csv` | 8 rows — mean±std AUC across folds for all model-cancer combos |
 
 **Per-model metrics CSVs (per-fold values + mean±std summary row):**

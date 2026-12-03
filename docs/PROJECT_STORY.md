@@ -10,11 +10,11 @@ Imagine two women walk into a doctor's office. Both have breast cancer. The same
 
 Inside their tumours, the biology is completely different. One woman's cancer is fuelled by the hormone estrogen. The other's is driven by a protein called HER2. If you give the first woman's treatment to the second, it won't work — it might even make things worse. If you give chemotherapy to someone who only needs hormone therapy, you're poisoning them for no benefit.
 
-This is why doctors don't just say "you have breast cancer." They say "you have **Luminal A** breast cancer" or "you have **HER2-enriched** breast cancer." These labels are called **molecular subtypes**, and getting them right determines whether a patient lives or dies.
+This is why doctors don't just say "you have breast cancer." They say "you have **Luminal A** breast cancer" or "you have **HER2-enriched** breast cancer." These labels are called **molecular subtypes**, and getting them right strongly shapes which treatment a patient receives.
 
-Today, doctors figure out the subtype by running a few protein tests (called IHC — immunohistochemistry) on a tumour sample. But these tests get it wrong about 10-15% of the time. When they're wrong, patients get the wrong treatment.
+Today, doctors usually estimate the subtype from a few protein tests (called IHC, short for immunohistochemistry) on a tumour sample. These tests are practical and widely used, but they look at only a handful of markers.
 
-There's a better way. Instead of testing a few proteins, what if we could read the tumour's **entire biological instruction manual** — thousands of measurements from genes, chemical markers, and structural variations all at once — and use a computer to figure out the subtype?
+This project explores another angle. Instead of testing a few proteins, what if we could read the tumour's **entire biological instruction manual** — thousands of measurements from genes, chemical markers, and structural variations all at once — and use a computer to figure out the subtype?
 
 That's what MLOmics does.
 
@@ -48,22 +48,24 @@ We worked with two cancers:
 
 | Subtype | Patients | What it means |
 |---|---|---|
-| Basal-like | 353 (52.6%) | Aggressive, often triple-negative. Needs chemotherapy. |
+| Luminal A | 353 (52.6%) | Hormone-driven, slower growing. Hormone therapy is the mainstay. |
 | HER2-enriched | 42 (6.3%) | Driven by HER2 protein. Responds to targeted therapy (Herceptin). |
-| Luminal A | 132 (19.7%) | Hormone-driven, slower growing. Often treated with tamoxifen alone. |
-| Luminal B | 31 (4.6%) | Also hormone-driven but faster growing. Needs hormone therapy + chemo. |
-| Normal-like | 113 (16.8%) | Resembles healthy breast tissue. Generally good prognosis. |
+| Luminal B | 132 (19.7%) | Also hormone-driven but faster growing. Chemotherapy is more often added. |
+| Normal-like | 31 (4.6%) | Gene activity resembles healthy breast tissue. |
+| Basal-like | 113 (16.8%) | Aggressive, often triple-negative. Chemotherapy is central. |
 
 **Colon Cancer (GS-COAD) — 260 patients, 4 subtypes:**
 
 | Subtype | Patients | What it means |
 |---|---|---|
-| CMS1 (MSI/Immune) | 174 (66.9%) | High mutation rate, strong immune response. Responds to immunotherapy. |
-| CMS2 (Canonical) | 48 (18.5%) | Classic colon cancer biology. Chromosomal instability. |
-| CMS3 (Metabolic) | 34 (13.1%) | Metabolic dysregulation. Mixed features. |
-| CMS4 (Mesenchymal) | 4 (1.5%) | Worst prognosis. Only 4 patients in the entire dataset. |
+| CIN (chromosomal instability) | 174 (66.9%) | Large stretches of DNA gained or lost. |
+| MSI (microsatellite instability) | 48 (18.5%) | Broken DNA repair, many mutations, strong immune response. |
+| GS (genomically stable) | 34 (13.1%) | Relatively few large DNA changes and not hypermutated. |
+| POLE | 4 (1.5%) | A faulty DNA-copying enzyme causes an extreme number of mutations. |
 
-Notice that last subtype — CMS4 Mesenchymal — has only **4 patients total** across 260. That's less than 2%. This becomes a big problem later.
+Notice that last subtype, POLE, has only **4 patients total** across 260. That is less than 2%. This becomes a big problem later.
+
+These names were checked patient by patient against the public TCGA annotations on cBioPortal, because the benchmark files only contain numbers (0, 1, 2...).
 
 ### A Problem We Discovered Early
 
@@ -340,7 +342,7 @@ With only 5 folds, the minimum achievable two-sided p-value is 0.0625. Key compa
 | Comparison | F1 diff | p-value | Cohen's d | Interpretation |
 |---|---|---|---|---|
 | IntFusion vs XGBoost (BRCA) | +0.014 | 0.625 | 0.197 | Not significant; trivial effect |
-| IntFusion vs RandomForest (BRCA) | +0.206 | 0.0625* | 1.888 | Significant at minimum threshold; very large effect |
+| IntFusion vs RandomForest (BRCA) | +0.206 | 0.0625* | 1.888 | Not below 0.05; bootstrap CI excludes zero; very large effect |
 | PathwayFusion vs IntFusion (COAD) | +0.069 | 0.3125 | 0.504 | Not significant; medium effect |
 | PathwayFusion vs XGBoost (COAD) | +0.102 | 0.3125 | 0.664 | Not significant; medium effect |
 
@@ -350,7 +352,7 @@ With only 5 folds, the minimum achievable two-sided p-value is 0.0625. Key compa
 
 1. **For breast cancer (more data):** IntermediateFusion leads nominally (F1=0.808), but XGBoost is statistically comparable (0.794). The margin (+0.014) is within noise.
 
-2. **For colon cancer (less data):** PathwayAwareFusion dominates (F1=0.738), with a +0.069 improvement over IntermediateFusion. The biological prior was the difference maker.
+2. **For colon cancer (less data):** PathwayAwareFusion has the highest mean of the four main models (F1=0.738, +0.069 over IntermediateFusion). The gap is not statistically significant, and the EarlyFusionMLP ablation scored higher still (0.751).
 
 3. **All models achieve excellent AUC** (0.91–0.97). Even when hard classification falters, the models rank patients confidently.
 
@@ -417,7 +419,7 @@ This tab bridges the gap between a hospital genomics lab and our prediction pipe
 7. Fills missing features with 0 (the training mean in z-scored space)
 8. Produces a single prediction-ready CSV that can be uploaded directly in the Prediction tab
 
-We tested this end-to-end with a simulated patient — Amara Nwosu, a 38-year-old woman with triple-negative breast cancer. Four separate lab-format files were uploaded, converted, and all three models correctly predicted Basal-like with >95% confidence.
+We tested this end-to-end with a simulated patient — Amara Nwosu, a 38-year-old woman with hormone-receptor-positive breast cancer. Four separate lab-format files were uploaded, converted, and all three models predicted Luminal A with >95% confidence. Her data is sampled from the training distribution, so this checks the workflow, not accuracy.
 
 **Important honesty about single-sample normalisation:** Cohort-based normalisation (fitting statistics across hundreds of patients) is always more accurate than normalising a single patient in isolation. The robust z-scoring here is an approximation — it shifts the data to the right scale but cannot correct for batch effects between different sequencing platforms. Predictions are most reliable when the input data has already been z-score normalised by a bioinformatics pipeline using a proper reference cohort. The converter explicitly warns about this limitation when non-z-scored formats are selected.
 
@@ -425,13 +427,13 @@ We tested this end-to-end with a simulated patient — Amara Nwosu, a 38-year-ol
 
 Three categories of pre-generated patient files are included at `app/test_datasets/` (35 files total):
 
-**Real TCGA patients (`test/` — 13 files):** Actual de-identified cancer patients from held-out validation folds — never seen during training. 20 BRCA patients (4 per subtype) and 12 COAD patients. These represent honest performance: what the model does with a real new patient. There are also single "highest-confidence" patient files per subtype — the patient the model is most confident about. Best for demonstrations.
+**Real TCGA patients (`test/` — 13 files):** Actual de-identified cancer patients from a validation fold. The BRCA ones were unseen by all three demo models; the COAD ones were unseen by XGBoost only, because the two deep COAD models come from different best folds. 20 BRCA patients (4 per subtype) and 12 COAD patients. Use the cross-validation metrics, not these files, to judge performance. There are also single "highest-confidence" patient files per subtype — the patient the model is most confident about. Best for demonstrations.
 
-**Synthetic patients (`synthetic/` — 14 files):** Statistically generated profiles that aren't real people. Each synthetic patient's 15,000+ measurements are sampled independently from the per-feature distribution of their subtype: `feature_value = sample_from(N(class_mean, class_std))`. Useful for testing on "brand new patients it has never seen."
+**Synthetic patients (`synthetic/` — 14 files):** Statistically generated profiles that aren't real people. Each synthetic patient's 15,000+ measurements are sampled independently from the per-feature distribution of their subtype: `feature_value = sample_from(N(class_mean, class_std))`. Useful for demonstrating the app; because they come from training-class statistics, they do not test generalisation.
 
 **Named demo patients (`demo/` — 8 files):** Purpose-built for presentations:
-- `demo_patient_sarah_mitchell_BRCA.csv` — Luminal A breast cancer patient (prediction-ready)
-- `demo_patient_robert_okonkwo_COAD.csv` — CMS2 colon cancer patient (prediction-ready)
+- `demo_patient_sarah_mitchell_BRCA.csv` — Luminal B breast cancer patient (prediction-ready)
+- `demo_patient_robert_okonkwo_COAD.csv` — MSI colon cancer patient (prediction-ready)
 - `convertion/amara_nwosu_mrna.csv`, `_mirna.csv`, `_methylation.csv`, `_cnv.csv` — four separate lab-format files for testing the Data Converter workflow
 - Two data card files documenting generation methodology and expected results
 
@@ -486,8 +488,8 @@ Using all four data types together (mRNA + miRNA + methylation + CNV) produces F
 ### 2. How you combine data matters — but only at sufficient scale.
 Intermediate fusion (separate networks per modality) outperforms early concatenation on the larger BRCA dataset (0.808 vs 0.794 for XGBoost). On the smaller COAD dataset, the simpler EarlyFusionMLP wins (0.751 vs 0.669 for IntermediateFusion).
 
-### 3. Biological knowledge rescues small datasets.
-KEGG pathway structure gave a +0.069 F1 gain on colon cancer — the biggest improvement in the project — precisely where data was scarce. On the data-rich BRCA case, the same biological prior produced essentially the same result as IntermediateFusion.
+### 3. Biological structure may help on small datasets.
+The KEGG pathway model scored 0.069 higher in mean F1 than IntermediateFusion on colon cancer. That gap is not statistically significant (p=0.31 across five folds), and the simpler EarlyFusionMLP ablation scored higher still (0.751 vs 0.738). On the data-rich BRCA case, the pathway prior produced essentially the same result as IntermediateFusion.
 
 ### 4. Simple models remain surprisingly competitive.
 XGBoost at F1=0.794 on breast cancer was only 0.014 behind the best deep learning model, a difference that is not statistically significant. The lesson: always train simple baselines first. They often match or beat complex architectures on small data.
@@ -512,7 +514,7 @@ This project has real constraints that matter:
 
 1. **Feature selection contaminated the data.** The top genes were pre-selected using labels from all patients before splitting. Every model's F1 is slightly inflated. The *comparisons* between models are fair (all models share this bias), but the absolute numbers should be interpreted with this caveat.
 
-2. **Colon cancer has a 4-patient subtype.** CMS4 Mesenchymal appears only 4 times. It's essentially unlearnable. Some validation folds contain zero CMS4 patients, making per-class metrics undefined for that fold. COAD results are noisy and less reliable than BRCA results.
+2. **Colon cancer has a 4-patient subtype.** POLE appears only 4 times. It is essentially unlearnable. Fold 0 has no POLE patient in validation, so some per-class metrics are undefined there. COAD results are noisier than BRCA results.
 
 3. **Colon cancer has high variance.** F1 standard deviations of 0.09–0.14 on COAD (compared to 0.05–0.07 on BRCA) mean individual fold results swing wildly. The PathwayFusion COAD F1 of 0.738 comes with a standard deviation of 0.142 — meaning in some folds it might be 0.60, in others 0.88.
 
@@ -525,6 +527,8 @@ This project has real constraints that matter:
 7. **No independent test set.** All metrics come from 5-fold CV. There is no separate held-out test cohort. The CV estimates carry optimistic bias from the ANOVA pre-selection and should be interpreted as model-selection performance, not true generalisation estimates.
 
 8. **Single-sample normalisation in the converter is approximate.** The Lab Data Converter normalises individual patients using robust single-sample z-scoring. This approximation is scientifically honest but cannot correct for batch effects between different sequencing platforms or labs.
+
+9. **Early stopping looks at the fold that is scored.** For the deep models, the checkpoint with the lowest loss on a validation fold is kept, and that same fold is then reported. This probably makes their scores a little optimistic, including in comparisons with XGBoost and Random Forest. A nested split inside each training fold would remove the effect.
 
 ---
 

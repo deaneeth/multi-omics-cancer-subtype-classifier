@@ -7,7 +7,7 @@ Creates 4 separate per-modality CSV files mimicking real lab exports:
   - DNA methylation   (gene-linked probe names, z-scored M-values)
   - Copy number (CNV) (gene symbols, z-scored log2 CN ratios)
 
-Patient: Amara Nwosu — 38F, triple-negative breast cancer (BRCA, Basal-like)
+Patient: Amara Nwosu — 38F, hormone-receptor-positive breast cancer (BRCA, Luminal A)
 
 These files are meant to be uploaded into the MLOmics Data Converter tab:
   - mRNA / miRNA / Methylation / CNV uploaded separately
@@ -40,17 +40,17 @@ set_seeds(13)   # different seed to get a distinct patient from the demo ones
 PATIENT_ID   = "PT-BRCA-LAB-2026-038F"
 PATIENT_NAME = "Amara Nwosu"
 CANCER_TYPE  = "GS-BRCA"
-TARGET_CLASS = 0          # Basal-like
+TARGET_CLASS = 0          # Luminal A
 
 CLINICAL_CONTEXT = """
 Patient: Amara Nwosu, 38 years old, Female
 Diagnosis: Invasive ductal carcinoma of the left breast
-IHC results: ER negative, PR negative, HER2 negative (Triple-Negative)
+IHC results: ER positive, PR positive, HER2 negative
 Clinical stage: T2 N1 M0 (Stage IIB)
-Ki-67 proliferation index: 74% (high)
-BRCA1 germline mutation detected on genetic panel
+Ki-67 proliferation index: 9% (low)
+No pathogenic BRCA1/2 variant on genetic panel
 Referred for full multi-omics profiling for subtype confirmation
-and treatment planning (PARP inhibitor eligibility assessment)
+and adjuvant therapy planning
 """
 
 OUT_DIR = Path("app/test_datasets/demo")
@@ -111,7 +111,7 @@ def main():
 
     print("=" * 65)
     print(f"Generating lab files for: {PATIENT_NAME}")
-    print(f"Cancer: {CANCER_TYPE}  |  Target class: {TARGET_CLASS} (Basal-like)")
+    print(f"Cancer: {CANCER_TYPE}  |  Target class: {TARGET_CLASS} (Luminal A)")
     print("=" * 65)
     print(CLINICAL_CONTEXT)
 
@@ -153,12 +153,12 @@ def main():
         CANCER_TYPE, config, use_toy=False
     ).loc[train_common].values
 
-    # ── Class statistics for Basal-like ──────────────────────────────
+    # ── Class statistics for Luminal A ───────────────────────────────
     mask   = train_labels == TARGET_CLASS
     subset = train_matrix[mask]
     mu     = subset.mean(axis=0)
     sigma  = np.maximum(subset.std(axis=0), 0.01)
-    print(f"Reference: {mask.sum()} Basal-like training patients (fold {best_fold})")
+    print(f"Reference: {mask.sum()} Luminal A training patients (fold {best_fold})")
 
     # ── Sample one patient ────────────────────────────────────────────
     rng         = np.random.default_rng(seed=13)
