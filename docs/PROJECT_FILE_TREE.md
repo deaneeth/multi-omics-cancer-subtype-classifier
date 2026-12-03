@@ -11,7 +11,7 @@
 | `README.md` | Project overview: setup, pipeline flow, expected results, tech stack, repo structure |
 | `LICENSE` | MIT License |
 | `config.yaml` | Single source of truth — 7 sections: project metadata, file paths, modality definitions, preprocessing parameters, baseline hyperparameters (XGBoost, RF), fusion hyperparameters, evaluation settings |
-| `requirements.txt` | Pinned Python package versions (150 packages, UTF-8 encoded). Core: torch 2.7.1+cu118, scikit-learn 1.6.1, xgboost 2.1.4, shap 0.49.1, captum 0.8.0, gseapy 1.1.11, streamlit 1.50.0 |
+| `requirements.txt` | Pinned Python package versions (152 packages, UTF-8 encoded). Core: torch 2.13.0, scikit-learn 1.6.1, xgboost 2.1.4, shap 0.49.1, captum 0.8.0, gseapy 1.1.11, streamlit 1.67.0 |
 | `experiment_log.csv` | 130 canonical rows (deduplicated from 276; archive at `experiment_log_archive_2026-05-06.csv`) tracking every training run: timestamp, experiment name, cancer type, model type, feature count, fold index, F1/precision/recall/NMI/ARI metrics, notes, artifact path |
 | `.gitignore` | Git exclusion rules: ignores `data/raw/`, `data/preprocessed/`, `*.pkl`, `*.pt`, `__pycache__/`, `.ipynb_checkpoints/`, `content/` directory, legacy demo artifacts, `.env`, IDE configs |
 | `AGENTS.md` | ~~AI agent guidance~~ — **removed** (agent rules migrated to `.agents/AGENTS.md` and `.claude/CLAUDE.md`) |

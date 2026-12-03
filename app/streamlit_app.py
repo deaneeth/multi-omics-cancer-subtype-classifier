@@ -1100,6 +1100,10 @@ html, body, [class*="st-"], .stMarkdown, .stText, p, span, label, div {
     font-family: var(--font-body) !important;
     -webkit-font-smoothing: antialiased;
 }
+/* The font rule above must not apply to icon ligatures (upload, add, ...) */
+[data-testid="stIconMaterial"] {
+    font-family: "Material Symbols Rounded" !important;
+}
 body {
     color: var(--text-secondary);
 }
@@ -1151,7 +1155,7 @@ a { color: var(--accent-blue); }
 [data-testid="stSidebar"] hr {
     border-color: var(--border-subtle) !important;
 }
-[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label[data-baseweb="radio"] {
+[data-testid="stSidebar"] .stRadio label[data-testid="stRadioOption"] {
     background: var(--bg-card) !important;
     border: 1px solid var(--border-subtle) !important;
     border-radius: 8px !important;
@@ -1159,7 +1163,7 @@ a { color: var(--accent-blue); }
     margin-bottom: 4px !important;
     transition: all 0.2s ease !important;
 }
-[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label[data-baseweb="radio"]:hover {
+[data-testid="stSidebar"] .stRadio label[data-testid="stRadioOption"]:hover {
     border-color: var(--accent-blue) !important;
     background: var(--bg-elevated) !important;
 }
@@ -1228,14 +1232,14 @@ a { color: var(--accent-blue); }
 }
 
 /* ── TABS — Pill style ── */
-.stTabs [data-baseweb="tab-list"] {
+.stTabs [role="tablist"] {
     gap: 0px;
     background: var(--bg-card);
     border-radius: 10px;
     padding: 4px;
     border: 1px solid var(--border-subtle);
 }
-.stTabs [data-baseweb="tab"] {
+.stTabs [data-testid="stTab"] {
     border-radius: 8px;
     padding: 8px 20px;
     color: var(--text-muted) !important;
@@ -1245,18 +1249,22 @@ a { color: var(--accent-blue); }
     border: none !important;
     transition: all 0.2s ease;
 }
-.stTabs [data-baseweb="tab"]:hover {
+.stTabs [data-testid="stTab"]:hover {
     color: var(--text-primary) !important;
     background: var(--bg-elevated);
 }
-.stTabs [data-baseweb="tab"][aria-selected="true"],
-.stTabs [data-baseweb="tab"][aria-selected="true"]:hover {
+.stTabs [data-testid="stTab"][aria-selected="true"],
+.stTabs [data-testid="stTab"][aria-selected="true"]:hover {
     background: var(--accent-fill) !important;
     color: white !important;
     font-weight: 600;
 }
-.stTabs [data-baseweb="tab-highlight"],
-.stTabs [data-baseweb="tab-border"] {
+.stTabs [data-testid="stTab"] p {
+    color: inherit !important;
+    font-weight: inherit;
+    font-size: inherit;
+}
+.stTabs .react-aria-SelectionIndicator {
     display: none;
 }
 
@@ -1678,7 +1686,7 @@ body.dark-theme ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.5); }
 body.dark-theme ::-webkit-scrollbar-thumb:hover { background: rgba(203,213,225,0.7); }
 
 /* Brand the native radio dot even before .streamlit/config.toml exists */
-label[data-baseweb="radio"]:has(input:checked) > div:first-of-type {
+label[data-testid="stRadioOption"]:has(input:checked) > div > div:first-of-type {
     background-color: var(--accent-fill) !important;
 }
 
@@ -1740,39 +1748,36 @@ body.dark-theme [data-baseweb="notification"] {
     color: var(--text-secondary) !important;
 }
 
-/* ── Select / Multiselect: trigger container ── */
-[data-testid="stSelectbox"] [data-baseweb="select"] > div,
-[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+/* ── Select boxes ── */
+[data-testid="stSelectbox"] [role="group"] {
     background: var(--bg-card) !important;
     border-color: var(--border-subtle) !important;
+}
+[data-testid="stSelectbox"] [role="group"] input,
+[data-testid="stSelectbox"] [role="group"] button {
+    background: transparent !important;
     color: var(--text-primary) !important;
 }
-[data-testid="stSelectbox"] [data-baseweb="select"] [class*="placeholder"],
-[data-testid="stMultiSelect"] [data-baseweb="select"] [class*="placeholder"] {
-    color: var(--text-muted) !important;
-}
-[data-testid="stSelectbox"] [data-baseweb="select"] [data-baseweb="tag"],
-[data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] {
-    background: var(--chip-blue-bg) !important;
-    color: var(--chip-blue-text) !important;
-}
 
-/* ── Select / Multiselect: dropdown popup (rendered in a portal) ── */
-[data-baseweb="popover"],
-[data-baseweb="popover"] [data-baseweb="list"] {
+/* ── Select box dropdown (rendered in a portal) ── */
+[data-testid="stSelectboxVirtualDropdown"] {
     background: var(--bg-card) !important;
     border: 1px solid var(--border-hover) !important;
     border-radius: 8px !important;
     box-shadow: var(--shadow-card) !important;
 }
-[data-baseweb="option"] {
+[data-testid="stSelectboxVirtualDropdown"] [role="listbox"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {
     background: var(--bg-card) !important;
     color: var(--text-primary) !important;
 }
-[data-baseweb="option"]:hover,
-[data-baseweb="option"][aria-selected="true"] {
-    background: var(--bg-elevated) !important;
+[data-testid="stSelectboxVirtualDropdown"] [data-item-hl] {
     color: var(--text-primary) !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] [data-item-hl] {
+    background: var(--bg-elevated) !important;
 }
 
 /* ── Text inputs and number inputs ── */
@@ -1986,15 +1991,17 @@ def build_theme_overrides(theme_mode: str, theme_tokens: dict) -> str:
 [data-testid="stDataFrame"] table {{ color: {df_text} !important; }}
 [data-testid="stDataFrame"] thead tr th {{ background: {df_header_bg} !important; color: {df_text} !important; }}
 [data-testid="stDataFrame"] tbody tr td {{ background: {df_bg} !important; color: {df_text} !important; }}
-[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label[data-baseweb="radio"] {{
+[data-testid="stSidebar"] .stRadio label[data-testid="stRadioOption"] {{
     background: {radio_bg} !important;
     border: 1px solid {radio_border} !important;
     color: {radio_text} !important;
 }}
 [data-testid="stFileUploaderDropzone"] button {{ background: {fu_bg} !important; }}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color: var(--text-muted) !important; opacity: 1 !important; }}
-label[data-baseweb="radio"]:not(:has(input:checked)) > div:first-of-type {{ background-color: var(--border-hover) !important; }}
-label[data-baseweb="radio"]:not(:has(input:checked)) > div:first-of-type > div {{ background-color: {radio_bg} !important; }}
+label[data-testid="stRadioOption"]:not(:has(input:checked)) > div > div:first-of-type {{ background-color: {radio_bg} !important; border: 2px solid var(--border-hover) !important; }}
+[data-testid="stFileChip"] {{ background: {fu_bg} !important; }}
+[data-testid="stFileChip"] div {{ background: transparent !important; }}
+[data-testid="stWidgetLabel"] p {{ color: var(--text-secondary) !important; }}
 [data-testid="stTooltipIcon"] svg {{ stroke: var(--text-muted) !important; }}
 [data-testid="stToolbar"], [data-testid="stDecoration"] {{ background: transparent !important; box-shadow: none !important; }}
 header[data-testid="stHeader"] {{ background: transparent !important; box-shadow: none !important; }}

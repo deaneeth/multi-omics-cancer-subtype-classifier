@@ -11,8 +11,8 @@
 [![CI](https://github.com/deaneeth/multi-omics-cancer-subtype-classifier/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/deaneeth/multi-omics-cancer-subtype-classifier/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-59606A.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-1A3FC4?logo=python&logoColor=white)](https://www.python.org/)
-[![PyTorch 2.7](https://img.shields.io/badge/PyTorch-2.7.1%20CUDA%2011.8-1A3FC4?logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.50.0-1A3FC4?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![PyTorch 2.13](https://img.shields.io/badge/PyTorch-2.13.0%20CUDA%2012.6-1A3FC4?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.67.0-1A3FC4?logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![XGBoost](https://img.shields.io/badge/XGBoost-2.1.4-1A3FC4)](https://xgboost.readthedocs.io/)
 [![SHAP](https://img.shields.io/badge/SHAP-0.49.1-1A3FC4)](https://shap.readthedocs.io/)
 [![Data: TCGA](https://img.shields.io/badge/Data-TCGA%20MLOmics-12151C)](https://figshare.com/articles/dataset/MLOmics_Cancer_Multi-Omics_Database_for_Machine_Learning/28729127)
@@ -213,10 +213,8 @@ cd multi-omics-cancer-subtype-classifier
 conda create -n mlomics python=3.11 -y
 conda activate mlomics
 
-# 3. Install GPU PyTorch (CUDA 11.8)
-pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu118
-pip install torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu118
-pip install torchaudio --index-url https://download.pytorch.org/whl/cu118
+# 3. Install GPU PyTorch (CUDA 12.6)
+pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cu126
 
 # 4. Install all dependencies
 pip install -r requirements.txt
@@ -837,7 +835,7 @@ multi-omics-cancer-subtype-classifier/
 ├── assets/                          # Logo (SVG + PNG) and brand colours (BRAND.md)
 ├── .github/workflows/ci.yml         # GitHub Actions CI (test + lint jobs)
 ├── config.yaml                      # Single source of truth - all hyperparameters
-├── requirements.txt                 # 150 pinned packages
+├── requirements.txt                 # 152 package pins
 ├── experiment_log.csv               # 130 canonical experiment rows
 ├── CHANGELOG.md                     # v0.0-scaffold → v1.1-audit release history
 └── LICENSE                          # MIT License
@@ -860,16 +858,16 @@ multi-omics-cancer-subtype-classifier/
 | Category | Technology | Version |
 |----------|------------|:-------:|
 | **Language** | Python | <img alt="Python" src="https://img.shields.io/badge/Python-3.11-1A3FC4?logo=python&logoColor=white" /> |
-| **Deep Learning** | PyTorch + CUDA | <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.7.1%20%2B%20CUDA%2011.8-1A3FC4?logo=pytorch&logoColor=white" /> |
+| **Deep Learning** | PyTorch + CUDA | <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.13.0%20%2B%20CUDA%2012.6-1A3FC4?logo=pytorch&logoColor=white" /> |
 | **ML Baselines** | XGBoost | <img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-2.1.4-1A3FC4?logo=xgboost&logoColor=white" /> |
 | **ML Utilities** | scikit-learn | <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-1.6.1-1A3FC4?logo=scikitlearn&logoColor=white" /> |
 | **Explainability** | SHAP | <img alt="SHAP" src="https://img.shields.io/badge/SHAP-0.49.1-1A3FC4" /> |
 | **Deep Attribution** | Captum (Integrated Gradients) | <img alt="Captum" src="https://img.shields.io/badge/Captum-0.8.0-1A3FC4" /> |
 | **Pathway Analysis** | gseapy (KEGG + GO via Enrichr) | <img alt="gseapy" src="https://img.shields.io/badge/gseapy-1.1.11-1A3FC4" /> |
-| **Demo App** | Streamlit | <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-1.50.0-1A3FC4?logo=streamlit&logoColor=white" /> |
+| **Demo App** | Streamlit | <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-1.67.0-1A3FC4?logo=streamlit&logoColor=white" /> |
 | **AI Summaries** | Groq SDK | <img alt="Groq SDK" src="https://img.shields.io/badge/Groq%20SDK-%E2%89%A50.9.0-1A3FC4" /> |
 | **Visualisation** | Plotly + Matplotlib + Seaborn | <img alt="Plotly" src="https://img.shields.io/badge/Plotly-6.5.2-1A3FC4?logo=plotly&logoColor=white" /> <img alt="Matplotlib" src="https://img.shields.io/badge/Matplotlib-3.9.4-1A3FC4" /> <img alt="Seaborn" src="https://img.shields.io/badge/Seaborn-0.13.2-1A3FC4" /> |
-| **Notebooks** | JupyterLab | <img alt="JupyterLab" src="https://img.shields.io/badge/JupyterLab-4.5.7-1A3FC4?logo=jupyter&logoColor=white" /> |
+| **Notebooks** | JupyterLab | <img alt="JupyterLab" src="https://img.shields.io/badge/JupyterLab-4.6.6-1A3FC4?logo=jupyter&logoColor=white" /> |
 | **Data** | NumPy + Pandas | <img alt="NumPy" src="https://img.shields.io/badge/NumPy-1.26.4-1A3FC4?logo=numpy&logoColor=white" /> <img alt="Pandas" src="https://img.shields.io/badge/Pandas-2.3.3-1A3FC4?logo=pandas&logoColor=white" /> |
 | **CI/CD** | GitHub Actions | <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub%20Actions-ubuntu--latest-1A3FC4?logo=githubactions&logoColor=white" /> |
 

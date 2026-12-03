@@ -7,6 +7,16 @@ Tagged releases mark `dev → main` milestone merges.
 
 ## [Unreleased]
 
+### Security
+- Upgraded vulnerable dependencies reported by Dependabot, including PyTorch 2.7.1 → 2.13.0,
+  Streamlit 1.50.0 → 1.67.0, Pillow 11.3.0 → 13.0.0 and the Jupyter stack.
+- Removed `GitPython`, `gitdb` and `smmap` (no longer required by Streamlit) and the unused
+  `torchvision` pin.
+- GPU installs now use the CUDA 12.6 PyTorch index; PyTorch 2.13 has no CUDA 11.8 build.
+  Published metrics were produced with PyTorch 2.7.1 and have not been retrained.
+- Updated the app's custom styles (tabs, radio buttons, select boxes, file uploader) for the new
+  Streamlit page structure.
+
 ### Changed
 - **New logo and colours.** Cobalt, vermilion and marigold on flat surfaces replace the previous blue/green
   gradients, in the Streamlit app (light and dark), the logo (`assets/logo.svg`, `assets/logo.png`) and the README
