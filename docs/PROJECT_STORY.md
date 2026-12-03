@@ -476,7 +476,7 @@ Every single training run appends a row to `experiment_log.csv` — 130 canonica
 
 ### Technology Stack
 
-Python 3.11 · PyTorch 2.7.1 (CUDA 11.8 for GPU acceleration) · scikit-learn 1.6.1 · XGBoost 2.1.4 · SHAP 0.49.1 · Captum 0.8.0 · gseapy 1.1.11 · Streamlit 1.50.0 · Groq SDK (AI summaries) · joblib · matplotlib · seaborn · plotly
+Python 3.11 · PyTorch 2.13.0 (published results were trained on 2.7.1 with CUDA 11.8) · scikit-learn 1.6.1 · XGBoost 2.1.4 · SHAP 0.49.1 · Captum 0.8.0 · gseapy 1.1.11 · Streamlit 1.67.0 · Groq SDK (AI summaries) · joblib · matplotlib · seaborn · plotly
 
 ---
 

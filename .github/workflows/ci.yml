@@ -34,15 +34,14 @@ jobs:
 
       - name: Install CPU-only PyTorch
         run: |
-          pip install torch==2.7.1 torchvision==0.22.1 \
+          pip install torch==2.13.0 \
             --index-url https://download.pytorch.org/whl/cpu
 
       - name: Install project dependencies
         run: |
-          # Exclude torch/torchvision (CPU version already installed above),
-          # pywin32 and pywinpty (Windows-only packages not available on Ubuntu),
-          # and torchaudio (not in requirements.txt but guard anyway).
-          grep -vE '^(torch|torchvision|torchaudio|pywin32|pywinpty)' requirements.txt \
+          # Exclude torch (CPU version already installed above) and pywin32 /
+          # pywinpty (Windows-only packages not available on Ubuntu).
+          grep -vE '^(torch|pywin32|pywinpty)' requirements.txt \
             > /tmp/requirements_ci.txt
           pip install -r /tmp/requirements_ci.txt
           # pytest is not in requirements.txt (it is a dev-only dependency);
@@ -70,12 +69,12 @@ jobs:
 
       - name: Install CPU-only PyTorch
         run: |
-          pip install torch==2.7.1 \
+          pip install torch==2.13.0 \
             --index-url https://download.pytorch.org/whl/cpu
 
       - name: Install core src dependencies
         run: |
-          grep -vE '^(torch|torchvision|torchaudio|pywin32|pywinpty)' requirements.txt \
+          grep -vE '^(torch|pywin32|pywinpty)' requirements.txt \
             > /tmp/requirements_ci.txt
           pip install -r /tmp/requirements_ci.txt
           pip install pytest
